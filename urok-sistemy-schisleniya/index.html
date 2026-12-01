@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Позиционные системы счисления · 10 класс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=PT+Serif:wght@700&family=Amiri&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=PT+Serif:wght@700&family=Amiri&display=swap"></noscript>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%}
+body{font-family:"Nunito","Segoe UI",Arial,sans-serif;color:#1d2346;background:#2b2116;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{position:relative;width:1280px;height:720px;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;background:#fbf3e6;overflow:hidden;display:none;border-radius:6px}
+.slide.active{display:block}
+.slide::before{content:"";position:absolute;width:520px;height:420px;border-radius:50%;background:#f9e4c8;left:-260px;top:-230px}
+.slide::after{content:"";position:absolute;width:480px;height:360px;border-radius:50%;background:#f9e4c8;right:-240px;bottom:-230px}
+.inner{position:absolute;inset:0;padding:74px 64px 66px 64px;z-index:2}
+.stagetag{position:absolute;top:22px;left:64px;z-index:3;background:#f58a27;color:#fff;font-size:17px;padding:6px 16px 7px;border-radius:16px 16px 16px 4px}
+.stagetag b{font-weight:800}
+#deck h1{font-family:"PT Serif",Georgia,serif;font-weight:700;font-size:54px;line-height:1.06}
+#deck h2{font-family:"PT Serif",Georgia,serif;font-weight:700;font-size:38px;line-height:1.1;margin-bottom:16px}
+#deck h3{font-size:23px;font-weight:800;color:#e8741a;margin-bottom:8px}
+#deck p,#deck li{font-size:24px;line-height:1.36}
+#deck .lead{font-size:26px;margin-bottom:14px}
+.muted{color:#6b5a4a}
+.red{color:#c94a3a}.green{color:#3f8a3a}
+.row{display:flex;gap:22px}
+.col{flex:1;min-width:0}
+#deck .card{background:#fffaf3;border:2px solid #f6c597;border-radius:24px;padding:16px 22px;position:relative}
+#deck .card.soft{background:#fce3c6;border-color:#fce3c6}
+#deck .card.blue{background:#e6f0fa;border-color:#bcd4ee}
+#deck .card.green{background:#eaf4e1;border-color:#c5dfb0}
+.rule{background:#fff3c4;border:3px solid #f2c94c;border-radius:22px;padding:12px 22px;font-size:23px;line-height:1.35}
+.rule b{color:#b8650f}
+.num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#f58a27;color:#fff;font-weight:800;font-size:20px;margin-right:12px;flex:none}
+.list{list-style:none}
+.list li{display:flex;align-items:center;margin:8px 0}
+.step{opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+.step.shown{opacity:1;transform:none}
+.ans{display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:38px;border-radius:12px;padding:0 10px;cursor:pointer;vertical-align:middle}
+.ans:not(.shown){background:#fff;border:2px dashed #f5b27a}
+.ans:not(.shown)>*{visibility:hidden}
+.ans.shown{color:#2f7d32;background:#eaf6e3;border:2px solid #b9dca6;font-weight:700}
+.ans.bad.shown{color:#b23c2c;background:#fbe5df;border-color:#e59a88}
+.btn-o{border:none;border-radius:14px;padding:12px 26px;font-size:22px;font-weight:800;background:#f58a27;color:#fff;text-decoration:none;display:inline-block}
+.tile{background:#fffaf3;border:2px solid #f6c597;border-radius:22px;padding:14px 16px}
+.tile .e{font-size:34px;line-height:1}
+.tile b{display:block;font-size:21px;margin-top:4px}
+.tile span{display:block;font-size:18px;color:#5b4a3a;margin-top:4px;line-height:1.32}
+.tile span b{display:inline;font-size:inherit;margin:0;color:#1d2346}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tcard{background:#fff;border:2.5px solid #f1d6b6;border-radius:18px;padding:10px;min-height:104px;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+.tcard .v{font-size:26px;font-weight:800;font-family:ui-monospace,Consolas,monospace}
+.tcard .t{font-size:17px;font-weight:800;border-radius:999px;padding:3px 12px;opacity:0;transition:opacity .3s}
+.tcard.open{border-color:#7cc36a;background:#f4fbef}
+.tcard.open .t{opacity:1;background:#2f7d32;color:#fff}
+.tcard.warn.open{border-color:#e59a88;background:#fdf1ee}
+.tcard.warn.open .t{background:#c94a3a}
+code,.mono{font-family:ui-monospace,Consolas,"Courier New",monospace}
+.codeline{background:#1d2346;color:#ffd38a;border-radius:12px;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:14px;word-break:break-all;line-height:1.35}
+
+/* имя файла крупно */
+.fname{display:flex;align-items:flex-start;justify-content:center;gap:4px;margin:16px 0 6px}
+.fname>div{text-align:center}
+.fname .big{font-family:ui-monospace,Consolas,monospace;font-size:50px;font-weight:800;border-radius:16px;padding:4px 16px;display:inline-block}
+.fname .nm{background:#eaf6e3;color:#2f7d32}
+.fname .dt{font-size:50px;font-weight:800;padding-top:4px}
+.fname .ex{background:#fde0db;color:#b23c2c}
+.fname small{display:block;font-size:18px;color:#6b5a4a;margin-top:6px;line-height:1.25}
+
+/* сегменты пути */
+.sg{display:inline-block;border-radius:9px;padding:1px 8px;font-weight:800;font-family:ui-monospace,Consolas,monospace}
+.sg.d{background:#dbe8f7;color:#2f5f9e}
+.sg.f{background:#ffe6cc;color:#a85a12}
+.sg.n{background:#e2f2d8;color:#2f7d32}
+.sg.e{background:#fde0db;color:#b23c2c}
+.sep{font-family:ui-monospace,Consolas,monospace;font-weight:800;color:#1d2346;margin:0 2px;font-size:1.1em}
+.addr{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:22px}
+.addr .lbl{font-weight:800;margin-right:8px;min-width:190px}
+.addr .gt{color:#b08a66;font-weight:800}
+.pathout{background:#fff;border:3px dashed #f5b27a;border-radius:18px;padding:12px 16px;font-size:22px;min-height:62px;display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.pathout.on{border-style:solid;border-color:#7cc36a;background:#f4fbef}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:16px;margin-top:8px;color:#5b4a3a}
+
+/* дерево папок */
+.tree{background:#fff;border:2px solid #f1d6b6;border-radius:20px;padding:12px 18px;font-size:20px}
+.tree ul{list-style:none;margin:0}
+.tree ul ul{margin-left:14px;padding-left:22px;border-left:2px solid #f1c9a0}
+.tree li{position:relative;margin:0!important;display:block!important;font-size:inherit!important;line-height:1.3!important}
+.tree ul ul>li::before{content:"";position:absolute;left:-22px;top:15px;width:18px;border-top:2px solid #f1c9a0}
+.tree .it{display:inline-flex;align-items:center;gap:6px;padding:1px 8px;border-radius:9px;border:2px solid transparent;white-space:nowrap}
+.tree.live .it{cursor:pointer}
+.tree.live .it:hover{background:#fff6ea}
+.tree .it.hl{background:#ffe6cc;border-color:#f5b27a}
+.tree .it.sel{background:#e2f2d8;border-color:#7cc36a}
+.tree .it.dir b{font-weight:800}
+.tree .tg{font-style:normal;font-size:15px;font-weight:800;color:#fff;background:#3c6fa8;border-radius:999px;padding:1px 10px;margin-left:8px}
+.tree .tg.o{background:#f58a27}.tree .tg.g{background:#2f7d32}
+
+/* запрещённые символы */
+.forb{display:flex;gap:8px;flex-wrap:wrap}
+.forb span{font-family:ui-monospace,Consolas,monospace;font-size:34px;font-weight:800;width:56px;height:60px;border-radius:14px;background:#fbe5df;border:2.5px solid #e59a88;color:#b23c2c;display:flex;align-items:center;justify-content:center}
+.qline{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:2px solid #f1d6b6;border-radius:14px;padding:6px 12px;margin-bottom:8px}
+.qline code{font-size:21px;font-weight:800}
+.qline .ans{font-size:18px}
+
+/* загрузки на телефоне */
+.phone{width:330px;background:#1d2346;border-radius:36px;padding:14px 12px;flex:none}
+.phone .scr{background:#fff;border-radius:24px;padding:10px 12px 14px;height:430px;overflow:hidden}
+.phone .top{font-weight:800;font-size:19px;padding:4px 4px 8px;border-bottom:1.5px solid #eee;margin-bottom:6px}
+.phone .fl{display:flex;align-items:center;gap:8px;font-size:17px;padding:5px 4px;border-bottom:1px solid #f3f3f3;white-space:nowrap;overflow:hidden}
+.phone .fl small{margin-left:auto;color:#999;font-size:13px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.chips span{background:#fff;border:2px solid #f1d6b6;border-radius:12px;padding:5px 12px;font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:21px}
+.fake{display:flex;align-items:center;gap:16px;background:#fff;border:2px solid #f1d6b6;border-radius:18px;padding:12px 16px;margin-top:8px}
+.fake .e{font-size:50px;line-height:1}
+.fake code{font-size:26px;font-weight:800}
+.move{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;background:#fff;border:2px solid #f1d6b6;border-radius:16px;padding:8px 14px;margin-top:8px;font-size:21px}
+.move .e{font-size:28px}
+
+.cl{display:flex;gap:6px;margin:8px 0}
+.cl i{width:74px;height:54px;border-radius:10px;border:2.5px solid #f1c9a0;background:#fff;position:relative;overflow:hidden;font-style:normal;font-size:14px;color:#8a6a4a;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px}
+.cl i b{position:absolute;left:0;top:0;bottom:0;background:#f9c393;z-index:0}
+.cl i span{position:relative;z-index:1;font-weight:800}
+table.lg{border-collapse:separate;border-spacing:0;border:2px solid #bcd4ee;border-radius:12px;overflow:hidden;font-size:18px;background:#fff;margin-top:6px}
+table.lg th{background:#e6f0fa;text-align:left;padding:4px 12px;font-weight:800}
+table.lg td{padding:3px 12px;border-top:1.5px solid #dce6f3;white-space:nowrap}
+table.lg td:first-child{font-family:ui-monospace,Consolas,monospace;border-right:1.5px solid #dce6f3}
+.kb{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:19px;background:#1d2346;color:#fff;border-radius:9px;padding:3px 10px;box-shadow:0 3px 0 #0d1230;margin:2px 0 6px}
+.tile span.kb{display:inline-block;color:#fff;font-size:19px;margin:2px 0 6px;line-height:1.3}
+.menu b{display:inline!important;font-size:inherit!important;margin:0!important}
+.menu{font-size:17px;background:#fff;border:1.5px solid #f1d6b6;border-radius:10px;padding:4px 10px;margin-top:6px;line-height:1.35}
+/* ===== системы счисления ===== */
+.trick{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.tc{background:#fff;border:3px solid #f1d6b6;border-radius:20px;padding:10px 10px 12px;font-family:inherit;text-align:center;transition:.2s}
+.tc .stars{color:#f2b01e;font-size:16px;letter-spacing:1px;min-height:22px;line-height:1.1}
+.tc .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 4px;margin-top:6px;font-weight:800;font-size:19px;color:#1d2346}
+.tc .lbl{font-size:14px;color:#8a6a4a;font-weight:800;margin-top:6px}
+.tc.sel{border-color:#f58a27;background:#fff3e6;box-shadow:0 0 0 4px #fce3c6}
+.btn-o.ghost{background:#fff;color:#8a6a4a;border:2px solid #f1d6b6}
+.trickout{font-size:26px;font-weight:800;color:#8a6a4a}
+.trickout b{font-family:"PT Serif",Georgia,serif;font-size:46px;color:#e8741a;vertical-align:-6px;margin-left:8px}
+.sym{font-size:36px;font-weight:800;line-height:1.1;font-family:"PT Serif",Georgia,serif;color:#1d2346;margin:4px 0}
+.sym u{text-decoration:none;color:#e8741a;border-bottom:4px solid #f58a27}
+.roman{display:flex;gap:6px;flex-wrap:wrap}
+.roman div{background:#fff;border:2px solid #f1d6b6;border-radius:12px;padding:4px 10px;text-align:center;font-size:15px;color:#8a6a4a;min-width:56px}
+.roman b{display:block;font-family:"PT Serif",Georgia,serif;font-size:28px;color:#1d2346}
+table.bt{border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;background:#fffaf3;border:2px solid #f6d3b2;width:100%}
+table.bt th{background:#f9c393;color:#4a2e14;padding:6px 12px;text-align:left;font-weight:800;font-size:18px}
+table.bt td{padding:6px 12px;border-top:1.5px solid #f6d3b2;font-size:20px}
+.hx{color:#c94a3a}
+table.bt.nw td{font-size:18px;white-space:nowrap}
+table.bt th.mono{font-family:ui-monospace,Consolas,monospace;white-space:pre}
+.hexrow{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.hexrow span{background:#fde0db;color:#b23c2c;border-radius:10px;padding:3px 10px;font-weight:800;font-size:18px;font-family:ui-monospace,Consolas,monospace}
+.swatch{width:130px;height:90px;border-radius:18px;border:3px solid #fff;box-shadow:0 0 0 2px #f1d6b6;flex:none}
+.hexin,.numin{font-family:ui-monospace,Consolas,monospace;font-size:26px;font-weight:800;width:170px;border:2.5px solid #f1d6b6;border-radius:12px;padding:4px 10px;text-transform:uppercase;background:#fff}
+.hexin:focus,.numin:focus,.basein:focus{outline:none;border-color:#f58a27}
+.basein{font-size:22px;font-weight:800;border:2.5px solid #f1d6b6;border-radius:12px;padding:4px 8px;background:#fff;font-family:inherit}
+.digits{display:flex;gap:10px;align-items:flex-start}
+.digits .dg{display:flex;flex-direction:column;align-items:center;min-width:64px}
+.digits .ix{font-size:15px;color:#8a6a4a;font-weight:800}
+.digits .bx{width:58px;height:58px;border-radius:12px;background:#eaf6e3;border:2.5px solid #9fd18c;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;font-family:ui-monospace,Consolas,monospace;margin:2px 0}
+.digits .ar{font-size:14px;color:#8a6a4a;line-height:1}
+.digits .pw{font-size:17px;font-weight:800;color:#1d2346}
+.digits .lb{font-size:15px;color:#6b5a4a}
+.digits .bs{align-self:center;font-size:18px;color:#8a6a4a;font-weight:800;margin-left:-4px}
+.digits.big .dg{min-width:110px}
+.digits.big .bx{width:80px;height:80px;font-size:46px}
+.digits.big .pw{font-size:21px}.digits.big .ix{font-size:18px}
+.formula{font-size:28px;font-weight:700;background:#fff;border:2px solid #f1d6b6;border-radius:16px;padding:10px 18px}
+.formula.sm{font-size:22px;padding:8px 14px;flex:1}
+.exrow{display:flex;align-items:center;gap:18px;padding:10px 16px!important}
+.fingers{display:flex;gap:12px;justify-content:center}
+.fingers div{background:#fff;border:3px solid #f6c597;border-radius:40px 40px 16px 16px;width:120px;padding:16px 6px 10px;text-align:center}
+.fingers b{display:block;font-size:34px;color:#e8741a;font-family:"PT Serif",Georgia,serif}
+.fingers span{font-size:16px;color:#6b5a4a}
+.calcerr{color:#b23c2c;font-weight:800;font-size:20px}
+.calcres{font-size:22px;font-weight:700;margin-top:10px;line-height:1.5}
+.calcres b.r{font-size:30px;color:#2f7d32}
+#bar{position:absolute;left:0;right:0;bottom:0;height:46px;z-index:20;display:flex;align-items:center;gap:6px;padding:0 14px;background:rgba(255,250,243,.94);border-top:1px solid #f1d6b6}
+#bar .st{flex:1;height:28px;border-radius:14px;background:#f6e2c9;font-size:12.5px;display:flex;align-items:center;justify-content:center;color:#8a6a4a;cursor:pointer;white-space:nowrap;overflow:hidden;padding:0 6px}
+#bar .st.done{background:#f9c393;color:#5a3a1a}
+#bar .st.cur{background:#f58a27;color:#fff;font-weight:800}
+#bar .nb{min-width:36px;height:30px;border-radius:10px;border:none;background:#1d2346;color:#fff;font-size:16px;padding:0 8px}
+#bar .cnt{font-size:13px;color:#8a6a4a;width:46px;text-align:center}
+#notes{position:absolute;left:14px;right:14px;bottom:54px;z-index:21;max-height:330px;overflow:auto;background:#1d2346;color:#fff;border-radius:16px;padding:14px 20px;font-size:18px;line-height:1.4;display:none}
+#notes b{color:#f9b26f}
+#notes.on{display:block}
+#notes p{margin:0 0 8px}#notes .clk{display:inline-block;background:#f58a27;color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:1px 8px;margin-right:4px}#notes .dir{color:#9fb0d8}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="deck">
+
+<section class="slide" data-stage="1" data-note="Приветствие, дуа, проверяем связь."><div class="stagetag"><b>Этап 1</b> · Оргмомент · 1 мин</div>
+<div class="inner">
+  <div style="margin-top:56px;width:600px">
+    <p class="muted" style="font-size:24px">Информатика · 10 класс</p>
+    <h1 style="margin-top:8px">Позиционные<br>системы<br>счисления</h1>
+    <p class="muted" style="margin-top:22px;font-size:22px">🔢 Как записывают числа люди и компьютеры</p>
+  </div>
+</div>
+<div style="position:absolute;right:70px;top:120px;width:500px;background:#ffd23f;border-radius:60px;padding:30px 34px;text-align:center;box-shadow:0 0 0 14px #ffe07a;z-index:2">
+  <p style="font-size:26px">Ассаляму аляйкум, ребята!</p>
+  <p style="font-size:40px;margin:6px 0;font-family:'Amiri','Noto Naskh Arabic','DejaVu Sans',serif" dir="rtl">رَبِّ زِدْنِي عِلْمًا</p>
+  <p style="font-size:26px">«Рабби зидни ‘ильман»</p>
+  <p style="font-size:22px;margin-top:6px">Смысл: «Господи! Приумножь мои знания!»<br><span style="font-size:19px">(смысл 114 аята суры «Та-Ха»)</span></p>
+</div>
+</section>
+
+<section class="slide" data-stage="2" data-note="Фокус. Ученица загадывает день месяца и называет экраны, где есть её число. Учитель нажимает эти экраны, затем «Угадать»."><div class="stagetag"><b>Этап 2</b> · Мотивация · 4 мин</div>
+<div class="inner" style="padding-top:66px">
+  <h2 style="margin-bottom:8px">Фокус: угадаю ваше число 🎩</h2>
+  <p style="font-size:21px;margin-bottom:12px">Загадайте любой день месяца (от 1 до 31). Назовите все карточки, на которых он есть.</p>
+  <div class="trick" id="trick"></div>
+  <div class="row" style="align-items:center;margin-top:14px;gap:16px">
+    <button class="btn-o" type="button" id="trickGo">Угадать!</button>
+    <button class="btn-o ghost" type="button" id="trickReset">Заново</button>
+    <div class="trickout" id="trickOut">Выберите карточки</div>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-stage="3" data-note="Тема на доску. План. Секрет фокуса узнаем в конце урока."><div class="stagetag"><b>Этап 3</b> · Тема и цель · 1 мин</div>
+<div class="inner">
+  <p class="muted" style="font-size:22px">Тема урока</p>
+  <h1 style="font-size:44px;margin:6px 0 24px">Представление чисел в позиционных системах счисления</h1>
+  <div class="row">
+    <div class="col card">
+      <h3>План урока</h3>
+      <ul class="list">
+        <li><span class="num">1</span>Какие бывают системы счисления</li>
+        <li><span class="num">2</span>Основание и алфавит</li>
+        <li><span class="num">3</span>Разряды — это степени</li>
+        <li><span class="num">4</span>Решаем задачи</li>
+        <li><span class="num">5</span>Раскрываем секрет фокуса</li>
+      </ul>
+    </div>
+    <div class="card soft" style="width:430px;flex:none">
+      <h3>К концу урока вы сможете</h3>
+      <p style="font-size:22px">✔ отличать позиционную систему от непозиционной<br>✔ записывать число в развёрнутой форме<br>✔ переводить в десятичную систему числа из двоичной, восьмеричной и шестнадцатеричной</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-stage="4" data-note="Определение. Загадка: одно и то же число в четырёх системах — большинство узнает по римской записи."><div class="stagetag"><b>Этап 4</b> · Новое знание · 14 мин</div>
+<div class="inner">
+  <h2>Что такое система счисления</h2>
+  <div class="rule"><b>Система счисления</b> — способ записи чисел с помощью знаков (<b>цифр</b>) и правила действий с ними.</div>
+  <div class="row" style="margin-top:16px;align-items:flex-start">
+    <div class="col">
+      <p style="font-size:22px;font-weight:800;margin-bottom:10px">🤔 Здесь везде записано одно и то же число. Какое?</p>
+      <div class="g2" style="gap:10px">
+        <div class="tile" style="text-align:center"><div class="sym">XLVII</div><span>римская</span></div>
+        <div class="tile" style="text-align:center"><div class="sym"><svg width="96" height="44" viewBox="0 0 96 44" aria-label="47 счётными палочками"><g stroke="#1d2346" stroke-width="4" stroke-linecap="round"><line x1="4" y1="6" x2="40" y2="6"/><line x1="4" y1="16" x2="40" y2="16"/><line x1="4" y1="26" x2="40" y2="26"/><line x1="4" y1="36" x2="40" y2="36"/><line x1="56" y1="6" x2="92" y2="6"/><line x1="68" y1="14" x2="68" y2="40"/><line x1="80" y1="14" x2="80" y2="40"/></g></svg></div><span>китайские счётные палочки</span></div>
+        <div class="tile" style="text-align:center"><div class="sym" style="letter-spacing:6px;line-height:.8;font-size:28px">••<div style="height:10px"></div>••<br>═══</div><span>индейцы майя</span></div>
+        <div class="tile" style="text-align:center"><div class="sym" style="font-family:ui-monospace,Consolas,monospace;letter-spacing:1px;white-space:nowrap;font-size:32px">∩∩∩∩ |||||||</div><span>Древний Египет</span></div>
+      </div>
+      <p style="font-size:21px;margin-top:10px">Ответ: <span class="ans"><span>47 — в нашей, десятичной системе</span></span></p>
+    </div>
+    <div style="width:430px;flex:none">
+      <div class="tile step" style="margin-bottom:12px"><div class="e">🪨</div><b>Непозиционные</b><span>Знак всегда значит одно и то же, <b>где бы он ни стоял</b>. Палочки, римские цифры.</span></div>
+      <div class="tile step"><div class="e">🔢</div><b>Позиционные</b><span>Значение цифры <b>зависит от места</b>, где она стоит. Наша десятичная, двоичная в компьютере.</span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-stage="4" data-note="Унарная и римская — коротко. Главное — почему неудобно: длинно и трудно считать. Пример решают устно."><div class="stagetag"><b>Этап 4</b> · Новое знание · 14 мин</div>
+<div class="inner">
+  <h2>Непозиционные системы</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="col card">
+      <h3>🦴 Унарная — самая древняя</h3>
+      <p style="font-size:21px">Одна палочка = один предмет: одна рыба, один мамонт.</p>
+      <p class="sym" style="margin:8px 0;font-size:38px">|||| &nbsp; <s>||||</s>|| </p>
+      <p style="font-size:19px" class="muted">4 и 7. Так до сих пор считают очки в играх.</p>
+      <p style="font-size:20px;margin-top:8px">❌ Длинно писать<br>❌ Трудно сравнивать: где больше — 198 или 201 палочка?</p>
+    </div>
+    <div class="col card">
+      <h3>🏛️ Римская</h3>
+      <div class="roman"><div><b>I</b>1</div><div><b>V</b>5</div><div><b>X</b>10</div><div><b>L</b>50</div><div><b>C</b>100</div><div><b>D</b>500</div><div><b>M</b>1000</div></div>
+      <p style="font-size:20px;margin-top:8px">Меньшая цифра <b>перед</b> большей — вычитается: IV = 4, а VI = 6. Но I — это всегда <b>единица</b>.</p>
+      <div class="card soft step" style="margin-top:10px;padding:10px 16px">
+        <p style="font-size:21px">Посчитайте в уме: <b>XXIV + XVI</b> = <span class="ans"><span>40</span></span></p>
+        <p style="font-size:21px;margin-top:6px"><b>LXX − XXXV</b> = <span class="ans"><span>35</span></span></p>
+      </div>
+    </div>
+  </div>
+  <div class="rule step" style="margin-top:12px;font-size:21px">Считать «столбиком» в непозиционных системах <b>нельзя</b> — поэтому мир перешёл на позиционные.</div>
+</div>
+</section>
+
+<section class="slide" data-stage="4" data-note="Позиционная: одна и та же 6 — десятки или сотни. Основание = сколько разных цифр. Самая большая цифра на 1 меньше основания — частая ошибка. Подписываем основание внизу справа."><div class="stagetag"><b>Этап 4</b> · Новое знание · 14 мин</div>
+<div class="inner">
+  <h2>Позиционные системы и основание</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="col">
+      <div class="row" style="gap:12px">
+        <div class="col tile" style="text-align:center"><span>цифра 6 — десятки</span><div class="sym">2<u>6</u>5</div></div>
+        <div class="col tile" style="text-align:center"><span>цифра 6 — сотни</span><div class="sym"><u>6</u>37</div></div>
+      </div>
+      <div class="rule step" style="margin-top:12px;font-size:21px"><b>Основание</b> системы счисления — сколько в ней разных цифр (<b>алфавит</b>). Цифры — от 0 до <b>основание − 1</b>.</div>
+      <div class="card blue step" style="margin-top:12px"><p style="font-size:20px">✍️ Основание пишут маленьким числом справа внизу: <b>101<sub>2</sub></b>, <b>245<sub>8</sub></b>, <b>2A<sub>16</sub></b>. Без подписи — десятичное.</p></div>
+    </div>
+    <div style="width:580px;flex:none">
+      <table class="bt nw">
+        <tr><th>Система</th><th>Основание</th><th>Цифры</th></tr>
+        <tr><td>двоичная</td><td>2</td><td class="mono">0 1</td></tr>
+        <tr><td>восьмеричная</td><td>8</td><td class="mono">0 1 2 3 4 5 6 7</td></tr>
+        <tr><td>десятичная</td><td>10</td><td class="mono">0 1 2 … 9</td></tr>
+        <tr><td>шестнадцатеричная</td><td>16</td><td class="mono">0 … 9 <b class="hx">A B C D E F</b></td></tr>
+      </table>
+      <div class="hexrow step"><span>A=10</span><span>B=11</span><span>C=12</span><span>D=13</span><span>E=14</span><span>F=15</span></div>
+      <p style="font-size:20px;margin-top:10px">Какой цифры <b>нет</b> в восьмеричной системе? <span class="ans"><span>8 и 9</span></span></p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-stage="4" data-note="Жизненные примеры. Вавилон — 60 минут и 60 секунд. Шестнадцатеричная — цвета в дизайне (Canva, Figma, CSS). Двоичная — внутри любого устройства."><div class="stagetag"><b>Этап 4</b> · Новое знание · 14 мин</div>
+<div class="inner">
+  <h2>Где мы встречаем другие системы?</h2>
+  <div class="g3">
+    <div class="tile"><div class="e">⏰</div><b>60 — Древний Вавилон</b><span>Вавилоняне считали с основанием <b>60</b> (около 4000 лет назад). Отсюда <b>60 минут</b> в часе и <b>60 секунд</b> в минуте.</span></div>
+    <div class="tile"><div class="e">💡</div><b>2 — компьютер</b><span>Внутри любого устройства всё хранится нулями и единицами: <b>есть ток / нет тока</b>. Фото, музыка, этот урок — всё в двоичной.</span></div>
+    <div class="tile"><div class="e">🎨</div><b>16 — цвета</b><span>В Canva, Figma и на сайтах цвет пишут так: <b>#F58A27</b>. Это три шестнадцатеричных числа: сколько красного, зелёного и синего.</span></div>
+  </div>
+  <div class="card step" style="margin-top:14px;display:flex;align-items:center;gap:20px;padding:12px 20px">
+    <div class="swatch" id="sw"></div>
+    <div style="flex:1"><p style="font-size:20px;font-weight:800">Попробуйте: поменяйте код цвета</p>
+      <div class="row" style="gap:10px;align-items:center;margin-top:6px"><span class="mono" style="font-size:26px;font-weight:800">#</span><input class="hexin" id="hexin" value="F58A27" maxlength="6" autocomplete="off" spellcheck="false"><span class="muted" style="font-size:18px" id="hexinfo"></span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-stage="4" data-note="Главная идея урока. Разряды нумеруем справа налево с нуля. Цифра × основание в степени номера разряда. Напомнить: любое число в нулевой степени = 1."><div class="stagetag"><b>Этап 4</b> · Новое знание · 14 мин</div>
+<div class="inner">
+  <h2>Разряды — это степени основания</h2>
+  <p style="font-size:21px;margin:-6px 0 12px">Вспомним, как устроено обычное число <b>3052</b>:</p>
+  <div class="digits big" data-n="3052" data-b="10" data-labels="тысячи,сотни,десятки,единицы"></div>
+  <div class="formula step" style="margin-top:12px">3052 = 3·10<sup>3</sup> + 0·10<sup>2</sup> + 5·10<sup>1</sup> + 2·10<sup>0</sup> = 3000 + 0 + 50 + 2</div>
+  <div class="rule step" style="margin-top:14px;font-size:22px">Разряды нумеруют <b>справа налево, начиная с 0</b>. Каждая цифра умножается на <b>основание в степени номера разряда</b>. Это — <b>развёрнутая форма</b> числа.</div>
+  <p class="step muted" style="font-size:19px;margin-top:10px">💡 Напоминание: любое число в степени 0 равно 1.</p>
+</div>
+</section>
+
+<section class="slide" data-stage="4" data-note="Тот же принцип в других системах. Разбираем каждую строку по клику. Для шестнадцатеричной сначала заменяем букву числом."><div class="stagetag"><b>Этап 4</b> · Новое знание · 14 мин</div>
+<div class="inner">
+  <h2>Тот же принцип — в любой позиционной системе</h2>
+  <div style="display:grid;gap:12px">
+    <div class="card exrow"><div class="digits" data-n="1011" data-b="2"></div><div class="formula sm step">1011<sub>2</sub> = 1·2<sup>3</sup> + 0·2<sup>2</sup> + 1·2<sup>1</sup> + 1·2<sup>0</sup> = 8 + 0 + 2 + 1 = <b>11<sub>10</sub></b></div></div>
+    <div class="card exrow"><div class="digits" data-n="245" data-b="8"></div><div class="formula sm step">245<sub>8</sub> = 2·8<sup>2</sup> + 4·8<sup>1</sup> + 5·8<sup>0</sup> = 128 + 32 + 5 = <b>165<sub>10</sub></b></div></div>
+    <div class="card exrow"><div class="digits" data-n="2A" data-b="16"></div><div class="formula sm step">2A<sub>16</sub> = 2·16<sup>1</sup> + <b class="hx">10</b>·16<sup>0</sup> = 32 + 10 = <b>42<sub>10</sub></b></div></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-stage="5" data-note="Двоичные пальцы — все поднимают руку к камере. Пальцы слева направо: большой=1, указательный=2, средний=4, безымянный=8, мизинец=16. Показываем числа, класс повторяет."><div class="stagetag"><b>Этап 5</b> · Физминутка · 2 мин</div>
+<div class="inner">
+  <h2>Физминутка: двоичные пальцы ✋</h2>
+  <p class="lead" style="margin-top:-6px">Поднимите руку к камере. Каждый палец — разряд двоичного числа: <b>поднят = 1</b>, <b>загнут = 0</b>.</p>
+  <div class="fingers"><div><b>16</b><span>мизинец</span></div><div><b>8</b><span>безымянный</span></div><div><b>4</b><span>средний</span></div><div><b>2</b><span>указательный</span></div><div><b>1</b><span>большой</span></div></div>
+  <div class="g4" style="margin-top:16px">
+    <div class="tile" style="text-align:center"><b>Покажите 3</b><span class="ans"><span>большой + указательный</span></span></div>
+    <div class="tile" style="text-align:center"><b>Покажите 5</b><span class="ans"><span>большой + средний</span></span></div>
+    <div class="tile" style="text-align:center"><b>Покажите 10</b><span class="ans"><span>указательный + безымянный</span></span></div>
+    <div class="tile" style="text-align:center"><b>Покажите 31</b><span class="ans"><span>все пять пальцев!</span></span></div>
+  </div>
+  <p class="step muted" style="font-size:20px;margin-top:12px">На одной руке — числа от 0 до 31, на двух — до 1023! 🤯</p>
+</div>
+</section>
+
+<section class="slide" data-stage="6" data-note="Устно: класс отвечает, потом клик. Правило: основание больше самой большой цифры числа."><div class="stagetag"><b>Этап 6</b> · Закрепление · 12 мин</div>
+<div class="inner">
+  <h2>Задача 1. Бывает или не бывает?</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="col">
+      <p style="font-size:21px;font-weight:800;margin-bottom:8px">Может ли быть такая запись?</p>
+      <div class="qline"><code>1021<sub>2</sub></code><span class="ans bad"><span>нет: цифры 2 в двоичной нет</span></span></div>
+      <div class="qline"><code>777<sub>8</sub></code><span class="ans"><span>да</span></span></div>
+      <div class="qline"><code>589<sub>8</sub></code><span class="ans bad"><span>нет: 8 и 9 — лишние</span></span></div>
+      <div class="qline"><code>1G<sub>16</sub></code><span class="ans bad"><span>нет: цифры G нет</span></span></div>
+      <div class="qline"><code>B5<sub>16</sub></code><span class="ans"><span>да</span></span></div>
+    </div>
+    <div style="width:500px;flex:none">
+      <p style="font-size:21px;font-weight:800;margin-bottom:8px">Какое наименьшее основание у системы?</p>
+      <div class="qline"><code>2341<sub>x</sub></code><span class="ans"><span>5 — есть цифра 4</span></span></div>
+      <div class="qline"><code>107<sub>x</sub></code><span class="ans"><span>8 — есть цифра 7</span></span></div>
+      <div class="qline"><code>9A<sub>x</sub></code><span class="ans"><span>11 — есть A = 10</span></span></div>
+      <div class="rule step" style="margin-top:10px;font-size:20px">Основание всегда <b>больше</b> самой большой цифры числа.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-stage="6" data-note="Ученицы решают в тетради, по одной называют ответ. Проверяем в «разворачивателе»: вводим число и основание — он сам пишет развёрнутую форму."><div class="stagetag"><b>Этап 6</b> · Закрепление · 12 мин</div>
+<div class="inner" style="padding-top:66px">
+  <h2 style="margin-bottom:10px">Задача 2. Переведите в десятичную систему</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="width:430px;flex:none;display:grid;gap:8px">
+      <div class="qline"><code>101<sub>2</sub></code><span class="ans"><span>5</span></span></div>
+      <div class="qline"><code>11010<sub>2</sub></code><span class="ans"><span>26</span></span></div>
+      <div class="qline"><code>37<sub>8</sub></code><span class="ans"><span>31</span></span></div>
+      <div class="qline"><code>100<sub>8</sub></code><span class="ans"><span>64</span></span></div>
+      <div class="qline"><code>1F<sub>16</sub></code><span class="ans"><span>31</span></span></div>
+      <div class="qline" style="background:#fff3c4;border-color:#f2c94c"><code>⭐ FF<sub>16</sub></code><span class="ans"><span>255</span></span></div>
+    </div>
+    <div class="col card" style="padding:14px 18px">
+      <h3>🧮 Разворачиватель — проверка</h3>
+      <div class="row" style="gap:10px;align-items:center">
+        <input class="numin" id="calcN" value="11010" autocomplete="off" spellcheck="false" aria-label="Число">
+        <span style="font-size:20px;font-weight:800">основание</span>
+        <select class="basein" id="calcB"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>16</option></select>
+      </div>
+      <div id="calcOut" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-stage="6" data-note="Самостоятельная работа ≈ 10 минут. Ссылку отправить в чат урока. Там же есть PDF-версия — для тех, у кого сайт не открывается. Слабым — уровень 1, сильным — сразу уровень 3. Кто не успел — доделывает дома и присылает результат в чат. Если времени мало, задачу 2 на прошлом слайде разберите устно — первые 3 числа."><div class="stagetag"><b>Этап 6</b> · Закрепление · 15 мин</div>
+<div class="inner">
+  <h2>Самостоятельная работа: рабочая тетрадь 📒</h2>
+  <p class="lead" style="margin-top:-6px">Откройте ссылку из чата. Решайте в тетради, ответ вписывайте на сайте и нажимайте «Проверить».</p>
+  <div class="g3">
+    <div class="tile"><div class="e">🟢</div><b>Уровень 1 · Разминка</b><span>Бывает ли такая запись? Перевод в десятичную.</span></div>
+    <div class="tile"><div class="e">🟣</div><b>Уровень 2 · Посложнее</b><span>Наименьшее основание. Сравнение чисел в разных системах.</span></div>
+    <div class="tile" style="background:#fdf1ee;border-color:#e59a88"><div class="e">🎯</div><b>Уровень 3 · Как в ЕГЭ</b><span>Задание 14: найди основание, сколько единиц в двоичной записи.</span></div>
+  </div>
+  <div class="row" style="margin-top:16px;align-items:center">
+    <div class="col rule" style="font-size:20px">💡 Есть подсказки, а после двух ошибок — решение. В конце нажмите <b>«Скопировать результат»</b> и отправьте в <b>чат урока</b>.</div>
+    <a class="btn-o" href="../tetrad-sistemy-schisleniya/index.html" target="_blank" rel="noopener" style="flex:none">Открыть тетрадь →</a>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-stage="6" data-note="Раскрываем фокус. На каждой карточке — числа, у которых в двоичной записи стоит 1 в определённом разряде. Звёздочки — степени двойки. Пример: 13 = 01101."><div class="stagetag"><b>Этап 6</b> · Закрепление · 12 мин</div>
+<div class="inner">
+  <h2>Секрет фокуса 🎩</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="col">
+      <p style="font-size:21px">Звёздочки на карточках: <b>1, 2, 4, 8, 16</b>. Что это за числа? <span class="ans"><span>степени двойки: 2<sup>0</sup>…2<sup>4</sup></span></span></p>
+      <div class="card step" style="margin-top:12px"><p style="font-size:21px">Запишем число <b>13</b> в двоичной системе: <b class="mono">01101<sub>2</sub></b> = 8 + 4 + 1.<br>Единицы стоят в разрядах <b>8, 4 и 1</b> — значит, 13 есть ровно на этих трёх карточках!</p></div>
+      <div class="rule step" style="margin-top:12px;font-size:21px">Каждая карточка — это <b>разряд</b> двоичного числа. Выбирая карточки, вы сами называете мне число в <b>двоичной</b> системе 😉</div>
+    </div>
+    <div style="width:430px;flex:none">
+      <table class="bt step">
+        <tr><th>Число</th><th class="mono">16 8 4 2 1</th></tr>
+        <tr><td>9</td><td class="mono" style="white-space:pre"> 0 1 0 0 1</td></tr>
+        <tr><td>13</td><td class="mono" style="white-space:pre"> 0 1 1 0 1</td></tr>
+        <tr><td>20</td><td class="mono" style="white-space:pre"> 1 0 1 0 0</td></tr>
+        <tr><td>31</td><td class="mono" style="white-space:pre"> 1 1 1 1 1</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-stage="7" data-note="Палец вверх — верно, вниз — неверно (в камеру или в чат), потом клик."><div class="stagetag"><b>Этап 7</b> · Самопроверка · 3 мин</div>
+<div class="inner">
+  <h2>Верно или неверно?</h2>
+  <div style="display:grid;gap:10px">
+    <div class="card" style="padding:11px 20px"><p style="font-size:22px">1. Римская система счисления — позиционная. <span class="ans bad"><span>Неверно: I всегда 1</span></span></p></div>
+    <div class="card" style="padding:11px 20px"><p style="font-size:22px">2. В восьмеричной системе самая большая цифра — 8. <span class="ans bad"><span>Неверно: 7</span></span></p></div>
+    <div class="card" style="padding:11px 20px"><p style="font-size:22px">3. 10<sub>2</sub> = 2<sub>10</sub> <span class="ans"><span>Верно</span></span></p></div>
+    <div class="card" style="padding:11px 20px"><p style="font-size:22px">4. Разряды нумеруют слева направо, начиная с 1. <span class="ans bad"><span>Неверно: справа налево, с 0</span></span></p></div>
+    <div class="card" style="padding:11px 20px"><p style="font-size:22px">5. В шестнадцатеричной системе цифра C означает 12. <span class="ans"><span>Верно</span></span></p></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-stage="8" data-note="Каждая продолжает одну фразу."><div class="stagetag"><b>Этап 8</b> · Рефлексия · 2 мин</div>
+<div class="inner">
+  <h2>Продолжите фразу</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card" style="margin-bottom:10px"><p>🔢 Позиционная система — это когда…</p></div>
+      <div class="card" style="margin-bottom:10px"><p>🧱 Основание системы — это…</p></div>
+      <div class="card" style="margin-bottom:10px"><p>🎩 Фокус работает, потому что…</p></div>
+      <div class="card"><p>🤔 Самым трудным сегодня было…</p></div>
+    </div>
+    <div class="card soft" style="width:450px;flex:none">
+      <h3>Запомнили?</h3>
+      <p style="font-size:21px">✔ цифры: от 0 до основание − 1</p>
+      <p style="font-size:21px;margin-top:6px">✔ разряды — справа налево, с 0</p>
+      <p style="font-size:21px;margin-top:6px">✔ цифра × основание<sup>номер разряда</sup></p>
+      <p style="font-size:21px;margin-top:6px">✔ A=10, B=11, … F=15</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="slide" data-stage="9" data-note="Карточку с заданием выложить в Umaclass."><div class="stagetag"><b>Этап 9</b> · Домашнее задание · 1 мин</div>
+<div class="inner">
+  <h2>Домашнее задание</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="col" style="display:grid;gap:12px">
+      <p class="lead" style="margin:0">Карточка с заданием — в Umaclass.</p>
+      <div class="card"><h3>1. Развёрнутая форма</h3><p style="font-size:21px">Запиши числа в развёрнутой форме и переведи в десятичную систему.</p></div>
+      <div class="card"><h3>2. Найди ошибку</h3><p style="font-size:21px">Какие записи невозможны и почему? Найди наименьшее основание.</p></div>
+      <div class="card"><h3>3. Расшифруй цвет</h3><p style="font-size:21px">Переведи код цвета в три десятичных числа: сколько красного, зелёного и синего.</p></div>
+    </div>
+    <img src="dz.png" alt="Карточка домашнего задания" style="height:540px;margin-top:-50px;border-radius:16px;box-shadow:0 8px 24px rgba(80,50,20,.18);flex:none" onerror="this.style.display='none'">
+  </div>
+</div>
+</section>
+
+</div>
+<div id="notes"></div><div id="bar"></div>
+</div></div>
+
+<script type="application/json" id="speech">["<p>Ассаляму аляйкум, девочки! Все меня слышат, всем виден экран? Кто подключился — напишите в чат «+».<\/p><p>Начнём с дуа. Повторяйте за мной: «Рабби зидни ‘ильман» — «Господи! Приумножь мои знания!» Это смысл 114 аята суры «Та-Ха».<\/p><p>Сегодня мы начинаем новую главу — «Представление информации в компьютере». И первая тема — как вообще можно записывать числа. Оказывается, не только так, как мы привыкли.<\/p>", "<p>Начнём с фокуса. Я угадаю число, которое вы загадаете, — даже не видя вас.<\/p><p>Кто хочет? <i class=\"dir\">(Вызвать ученицу.)<\/i> Загадай любой день месяца — от 1 до 31. Никому не говори! Теперь посмотри на эти пять карточек и назови все, на которых есть твоё число: первая, вторая, третья, четвёртая, пятая.<\/p><p><i class=\"dir\">(Нажимать на названные карточки, затем «Угадать!». Проверить: «Правильно?» Повторить с 2–3 ученицами, между попытками — «Заново».)<\/i><\/p><p>Как я это делаю? Магия? Нет — математика. Секрет фокуса мы раскроем в конце урока, когда разберёмся в теме. Подсказка: посмотрите, сколько звёздочек на каждой карточке.<\/p>", "<p>Записываем тему: «Представление чисел в позиционных системах счисления».<\/p><p>План такой. Сначала посмотрим, какие бывают системы счисления. Потом разберёмся, что такое основание и алфавит системы. Дальше главное — почему разряды числа связаны со степенями. Потом порешаем задачи. И в конце раскроем секрет фокуса.<\/p><p>К концу урока вы сможете отличить позиционную систему от непозиционной, записать число в развёрнутой форме и перевести в десятичную систему число из двоичной, восьмеричной и шестнадцатеричной.<\/p>", "<p>Записываем определение: <b>система счисления — это способ записи чисел с помощью знаков, которые называют цифрами, и правила действий с ними.<\/b><\/p><p>За всю историю люди придумали очень много систем. Посмотрите: здесь четыре раза записано одно и то же число. Какое? <i class=\"dir\">(Подождать ответов.)<\/i> <span class=\"clk\">▶ клик<\/span> 47. Большинство узнаёт его по римской записи XLVII. А в Древнем Египте писали так: четыре значка-«дужки», каждая — десять, и семь палочек-единиц.<\/p><p>Все системы делят на два типа.<\/p><p><span class=\"clk\">▶ клик<\/span> <b>Непозиционные<\/b>: знак всегда значит одно и то же, где бы он ни стоял. Например, палочки или римские цифры.<\/p><p><span class=\"clk\">▶ клик<\/span> <b>Позиционные<\/b>: значение цифры зависит от того, на каком месте она стоит. Это наша обычная десятичная система и двоичная, которой пользуется компьютер.<\/p>", "<p>Сначала коротко — о непозиционных.<\/p><p>Самая древняя — <b>унарная<\/b>, от слова «один». Одна палочка — один предмет: одна рыба, один мамонт. Для удобства четыре палочки перечёркивают пятой, чтобы считать пятёрками. Так до сих пор считают очки в играх. Но представьте, что нужно записать 1000 — тысяча палочек! И попробуйте на глаз сказать, где больше: в кучке из 198 или из 201 палочки.<\/p><p><b>Римская<\/b> система до сих пор встречается: на часах, в номерах веков, глав. Цифры: I — 1, V — 5, X — 10, L — 50, C — 100, D — 500, M — 1000. Если меньшая цифра стоит перед большей — она вычитается: IV — это 4, а VI — 6. Кажется, что место важно, но I — это всегда именно единица, просто то прибавляется, то вычитается. Поэтому римская система — непозиционная.<\/p><p><span class=\"clk\">▶ клик<\/span> Попробуйте посчитать в уме. <span class=\"clk\">▶ клик<\/span> XXIV плюс XVI. <i class=\"dir\">(Подождать.)<\/i> Двадцать четыре плюс шестнадцать — сорок. <span class=\"clk\">▶ клик<\/span> LXX минус XXXV — семьдесят минус тридцать пять — тридцать пять.<\/p><p>Заметили? Мы сначала переводим в обычные числа, а только потом считаем. <span class=\"clk\">▶ клик<\/span> Столбиком в римских цифрах не посчитаешь. Поэтому весь мир перешёл на позиционные системы.<\/p>", "<p>Теперь — позиционные системы. Посмотрите на числа 265 и 637. И там, и там есть цифра 6. Но в первом числе она означает шесть десятков, а во втором — шесть сотен. Цифра та же, а значение разное — потому что стоит на другом месте. Это и есть позиционная система.<\/p><p><span class=\"clk\">▶ клик<\/span> Записываем: <b>основание системы счисления — это количество разных цифр в ней, её алфавит. Цифры идут от 0 до «основание минус 1».<\/b> В десятичной системе 10 цифр: от 0 до 9. Цифры «10» нет — это уже двузначное число.<\/p><p>Смотрите на таблицу. В двоичной системе — две цифры: 0 и 1. В восьмеричной — от 0 до 7. А в шестнадцатеричной нужно 16 цифр. Обычных цифр только десять, поэтому дальше берут латинские буквы. <span class=\"clk\">▶ клик<\/span> A — это 10, B — 11, C — 12, D — 13, E — 14, F — 15.<\/p><p><span class=\"clk\">▶ клик<\/span> Чтобы не путать, основание пишут маленьким числом справа внизу. Если подписи нет — число десятичное.<\/p><p>Вопрос: какой цифры нет в восьмеричной системе? <span class=\"clk\">▶ клик<\/span> Восьмёрки и девятки.<\/p>", "<p>Где в жизни встречаются другие системы?<\/p><p><b>Основание 60<\/b> — у древних вавилонян, около четырёх тысяч лет назад. Число 60 удобное: делится на 2, 3, 4, 5, 6, 10, 12, 15, 20 и 30. Именно от вавилонян у нас 60 минут в часе и 60 секунд в минуте. Каждый раз, глядя на часы, вы пользуетесь их системой.<\/p><p><b>Основание 2<\/b> — компьютер. Внутри любого устройства всё хранится нулями и единицами: есть ток или нет тока. Фото, музыка, ваши сообщения — всё это длинные цепочки нулей и единиц.<\/p><p><b>Основание 16<\/b> — цвета. Кто работал в Canva, Figma или делал сайт, видел такие коды: решётка и шесть знаков. Это три шестнадцатеричных числа: сколько в цвете красного, зелёного и синего.<\/p><p><span class=\"clk\">▶ клик<\/span> Попробуем. Вот наш оранжевый цвет — F58A27. Давайте поменяем. <i class=\"dir\">(Ввести FF0000 — красный, 00FF00 — зелёный, 0000FF — синий, 000000 — чёрный, FFFFFF — белый. Пусть девочки предложат свои коды.)<\/i> Получается, каждая пара — это число от 0 до 255. Почему именно 255 — узнаем через несколько минут.<\/p>", "<p>А теперь главная идея урока. Возьмём обычное число 3052. Что значит каждая цифра? Три тысячи, ноль сотен, пять десятков и две единицы.<\/p><p>Посмотрите на маленькие числа над цифрами — это <b>номера разрядов<\/b>. Их считают справа налево и начинают с нуля. А под цифрами — что означает каждый разряд: тысяча — это 10 в третьей степени, сотня — 10 во второй, десяток — 10 в первой, единица — 10 в нулевой.<\/p><p><span class=\"clk\">▶ клик<\/span> Значит, число можно записать так: 3 умножить на 10 в третьей, плюс 0 умножить на 10 во второй, плюс 5 на 10 в первой, плюс 2 на 10 в нулевой. Это и есть 3000 плюс 50 плюс 2.<\/p><p><span class=\"clk\">▶ клик<\/span> Записываем правило: <b>разряды нумеруют справа налево, начиная с нуля. Каждая цифра умножается на основание в степени номера разряда. Такая запись называется развёрнутой формой числа.<\/b><\/p><p><span class=\"clk\">▶ клик<\/span> И напоминание: любое число в нулевой степени равно единице.<\/p>", "<p>И главное — этот принцип работает в любой позиционной системе. Меняется только основание.<\/p><p>Двоичное число 1011. Разряды справа налево: 0, 1, 2, 3. Основание — 2. <span class=\"clk\">▶ клик<\/span> Получаем: 1 на 2 в кубе — это 8, ноль на 2 в квадрате — 0, 1 на 2 в первой — 2, и 1 на 2 в нулевой — 1. Восемь плюс два плюс один — одиннадцать.<\/p><p>Восьмеричное 245. <span class=\"clk\">▶ клик<\/span> 2 на 8 в квадрате — 128, 4 на 8 — 32, 5 на 1 — 5. Всего 165.<\/p><p>Шестнадцатеричное 2A. Сначала вспоминаем: A — это 10. <span class=\"clk\">▶ клик<\/span> 2 на 16 — 32, плюс 10 на 1 — 10. Получаем 42.<\/p><p>Видите, мы уже переводим числа в десятичную систему! Просто раскрываем по разрядам и складываем. Подробнее о переводах — на следующем уроке.<\/p>", "<p>Встаём! Физминутка — двоичные пальцы. Поднимите одну руку к камере.<\/p><p>Каждый палец — разряд двоичного числа. Поднят — единица, загнут — ноль. Большой палец — это 1, указательный — 2, средний — 4, безымянный — 8, мизинец — 16. Узнаёте? Степени двойки.<\/p><p><span class=\"clk\">▶ клик<\/span> Покажите число 3. Большой и указательный: 1 плюс 2. <span class=\"clk\">▶ клик<\/span> Покажите 5: большой и средний — 1 плюс 4. <span class=\"clk\">▶ клик<\/span> Покажите 10: указательный и безымянный — 2 плюс 8. <span class=\"clk\">▶ клик<\/span> А теперь 31 — все пальцы! 1 + 2 + 4 + 8 + 16.<\/p><p><span class=\"clk\">▶ клик<\/span> Получается, на одной руке можно показать числа от 0 до 31, а на двух — до 1023. Садимся!<\/p>", "<p>Переходим к задачам. Первая — на внимательность. <span class=\"clk\">▶ клик<\/span> Может ли быть такая запись?<\/p><p><span class=\"clk\">▶ клик<\/span> 1021 в двоичной — нет: в двоичной только 0 и 1, двойки нет. <span class=\"clk\">▶ клик<\/span> 777 в восьмеричной — да, 7 — самая большая восьмеричная цифра. <span class=\"clk\">▶ клик<\/span> 589 в восьмеричной — нет: 8 и 9 лишние. <span class=\"clk\">▶ клик<\/span> 1G в шестнадцатеричной — нет: цифры заканчиваются на F. <span class=\"clk\">▶ клик<\/span> B5 — да.<\/p><p>Вторая часть: какое наименьшее основание может быть у системы? Ищем самую большую цифру и прибавляем один. <span class=\"clk\">▶ клик<\/span> 2341 — самая большая цифра 4, значит основание минимум 5. <span class=\"clk\">▶ клик<\/span> 107 — цифра 7, основание минимум 8. <span class=\"clk\">▶ клик<\/span> 9A — A это 10, основание минимум 11.<\/p><p><span class=\"clk\">▶ клик<\/span> Правило: основание всегда больше самой большой цифры числа.<\/p>", "<p>Теперь решаем письменно. Переведите числа в десятичную систему. Записывайте развёрнутую форму, как мы делали, — 3–4 минуты.<\/p><p><i class=\"dir\">(Через 3–4 минуты спрашивать по одной ученице, ответ открывать кликом. Сомнительные ответы проверять в «разворачивателе»: вводим число, выбираем основание — он сам расписывает решение.)<\/i><\/p><p><span class=\"clk\">▶ клик<\/span> 101 в двоичной — 4 плюс 1 — пять. <span class=\"clk\">▶ клик<\/span> 11010 — 16 плюс 8 плюс 2 — двадцать шесть. <span class=\"clk\">▶ клик<\/span> 37 в восьмеричной — 3 на 8 — 24, плюс 7 — тридцать один. <span class=\"clk\">▶ клик<\/span> 100 в восьмеричной — 8 в квадрате — шестьдесят четыре. <span class=\"clk\">▶ клик<\/span> 1F — 16 плюс 15 — тридцать один.<\/p><p><span class=\"clk\">▶ клик<\/span> И задание со звёздочкой: FF — 15 на 16 — 240, плюс 15 — двести пятьдесят пять. Вот почему в кодах цветов каждая пара — число от 0 до 255: двумя шестнадцатеричными цифрами больше не записать.<\/p>", "<p>А теперь — самостоятельная работа. Откройте ссылку на рабочую тетрадь — я отправила её в чат.<\/p><p>В тетради три уровня. Первый — разминка: такие задачи мы только что решали. Второй — посложнее: наименьшее основание и сравнение чисел из разных систем. А третий — как в ЕГЭ, задание 14 «Системы счисления». Да-да, вы уже сейчас можете решать задачи из ЕГЭ!<\/p><p>Решайте в тетради, развёрнутую форму пишите там. На сайт вписывайте только ответ и нажимайте «Проверить». Если не получается — нажмите «Подсказка». А если ошиблись два раза, откроется решение: разберитесь в нём и идите дальше.<\/p><p>На работу — 10 минут. Кто не успеет — доделает дома. В конце нажмите «Скопировать результат» и отправьте его в чат урока — это короткое сообщение с вашими баллами. Если сайт не открывается, там же есть тетрадь в PDF.<\/p><p><i class=\"dir\">(Пока девочки работают — ходить по «залу»: смотреть, кто на каком задании, отвечать в чате. Слабым советовать начать с уровня 1, сильным — сразу с уровня 3.)<\/i><\/p>", "<p>А теперь — секрет фокуса. Посмотрите на звёздочки: 1, 2, 4, 8, 16. Что это за числа? <span class=\"clk\">▶ клик<\/span> Степени двойки.<\/p><p><span class=\"clk\">▶ клик<\/span> Запишем число 13 в двоичной системе: 01101. 8 плюс 4 плюс 1 — тринадцать. Единицы стоят в разрядах 8, 4 и 1. Именно на этих трёх карточках и есть число 13! На каждую карточку я положила все числа, у которых в двоичной записи стоит единица в «её» разряде.<\/p><p><span class=\"clk\">▶ клик<\/span> Каждая карточка — это разряд двоичного числа. Когда вы называете карточки, вы на самом деле сообщаете мне число в двоичной системе. А я просто складываю звёздочки — перевожу в десятичную.<\/p><p><span class=\"clk\">▶ клик<\/span> Посмотрите на таблицу: 9 — карточки 8 и 1, 20 — карточки 16 и 4, а 31 есть на всех пяти. Помните, на физминутке 31 — все пальцы?<\/p>", "<p>Быстрая самопроверка. Я читаю утверждение, вы показываете в камеру: палец вверх — верно, вниз — неверно.<\/p><p><span class=\"clk\">▶ клик<\/span> Римская система — позиционная? Неверно: I — это всегда единица. <span class=\"clk\">▶ клик<\/span> В восьмеричной самая большая цифра — 8? Неверно: семь. <span class=\"clk\">▶ клик<\/span> 10 в двоичной равно 2 в десятичной? Верно: 1 на 2 плюс 0. <span class=\"clk\">▶ клик<\/span> Разряды нумеруют слева направо с единицы? Неверно: справа налево с нуля. <span class=\"clk\">▶ клик<\/span> В шестнадцатеричной C — это 12? Верно.<\/p>", "<p>Подводим итог. Каждая продолжает одну фразу — вслух или в чат.<\/p><p>«Позиционная система — это когда…» <i class=\"dir\">(значение цифры зависит от места)<\/i>. «Основание системы — это…» <i class=\"dir\">(количество разных цифр)<\/i>. «Фокус работает, потому что…» <i class=\"dir\">(карточки — это разряды двоичного числа)<\/i>. «Самым трудным сегодня было…»<\/p><p>Справа — то, что нужно запомнить: цифры — от нуля до «основание минус один»; разряды — справа налево, с нуля; цифра умножается на основание в степени номера разряда; A — 10, B — 11 и так до F — 15.<\/p>", "<p>Домашнее задание — карточка в Umaclass.<\/p><p>Первое — записать числа в развёрнутой форме и перевести в десятичную систему. Второе — найти невозможные записи и наименьшее основание. Третье — расшифровать код цвета: перевести три пары шестнадцатеричных цифр в десятичные числа. А фокус с карточками можете показать родным — и объяснить, как он работает.<\/p><p>Спасибо за урок!<\/p>"]</script>
+<script type="application/json" id="stages">[["Оргмомент",1],["Мотивация",4],["Тема и цель",1],["Новое знание",14],["Физминутка",2],["Закрепление",15],["Самопроверка",3],["Рефлексия",2],["Домашнее задание",1]]</script>
+<script>
+var $=function(s,el){return (el||document).querySelector(s);};
+var $$=function(s,el){return Array.prototype.slice.call((el||document).querySelectorAll(s));};
+
+$$(".tcard").forEach(function(b){b.onclick=function(){b.classList.add("open");};});
+
+/* ===== Навигация ===== */
+
+/* ===== Системы счисления ===== */
+var DIG="0123456789ABCDEF";
+function supN(n){return "<sup>"+n+"</sup>";}
+function renderDigits(el,n,b,labels){
+  n=String(n).toUpperCase();var L=labels?labels.split(","):null,h="";
+  for(var i=0;i<n.length;i++){var k=n.length-1-i;
+    h+='<div class="dg"><span class="ix">'+k+'</span><span class="bx">'+n[i]+'</span><span class="ar">↓</span><span class="pw">'+b+supN(k)+'</span>'+(L?'<span class="lb">'+L[i]+'</span>':'')+'</div>';}
+  h+='<span class="bs">'+b+'</span>';el.innerHTML=h;
+}
+$$(".digits[data-n]").forEach(function(el){renderDigits(el,el.dataset.n,el.dataset.b,el.dataset.labels);});
+/* фокус */
+(function(){
+  var box=$("#trick");if(!box)return;var h="";
+  for(var k=0;k<5;k++){var w=1<<k,nums=[];for(var x=1;x<=31;x++)if(x&w)nums.push(x);
+    h+='<button class="tc" type="button" data-w="'+w+'"><div class="stars">'+new Array(w+1).join("★")+'</div><div class="nums">'+nums.map(function(v){return "<span>"+v+"</span>";}).join("")+'</div><div class="lbl">карточка '+(k+1)+'</div></button>';}
+  box.innerHTML=h;var out=$("#trickOut");
+  $$(".tc",box).forEach(function(c){c.onclick=function(){c.classList.toggle("sel");out.innerHTML="Выбрано карточек: "+$$(".tc.sel",box).length;};});
+  $("#trickGo").onclick=function(){var s=0;$$(".tc.sel",box).forEach(function(c){s+=+c.dataset.w;});out.innerHTML=s?'Ваше число:<b>'+s+'</b>':"Выберите карточки";};
+  $("#trickReset").onclick=function(){$$(".tc",box).forEach(function(c){c.classList.remove("sel");});out.innerHTML="Выберите карточки";};
+})();
+/* цвет */
+(function(){
+  var inp=$("#hexin");if(!inp)return;
+  function upd(){var v=inp.value.toUpperCase().replace(/[^0-9A-F]/g,"").slice(0,6);if(inp.value!==v)inp.value=v;
+    var info=$("#hexinfo");
+    if(v.length!==6){info.textContent="нужно 6 знаков: 0–9 и A–F";return;}
+    $("#sw").style.background="#"+v;
+    var r=parseInt(v.slice(0,2),16),g=parseInt(v.slice(2,4),16),b=parseInt(v.slice(4,6),16);
+    info.innerHTML=v.slice(0,2)+" = <b>"+r+"</b> красного, "+v.slice(2,4)+" = <b>"+g+"</b> зелёного, "+v.slice(4,6)+" = <b>"+b+"</b> синего";}
+  inp.addEventListener("input",upd);upd();
+})();
+/* разворачиватель */
+(function(){
+  var n=$("#calcN"),b=$("#calcB"),out=$("#calcOut");if(!n)return;b.value="2";
+  function upd(){
+    var v=n.value.toUpperCase().replace(/\s/g,"");if(n.value!==v)n.value=v;var B=+b.value;
+    if(!v){out.innerHTML='<span class="muted" style="font-size:19px">Введите число</span>';return;}
+    if(v.length>8){out.innerHTML='<span class="calcerr">Не больше 8 цифр</span>';return;}
+    for(var i=0;i<v.length;i++){var d=DIG.indexOf(v[i]);
+      if(d<0||d>=B){out.innerHTML='<span class="calcerr">Цифры «'+v[i]+'» нет в системе с основанием '+B+'. Цифры здесь: от 0 до '+DIG[B-1]+'.</span>';return;}}
+    var parts=[],vals=[],sum=0;
+    for(i=0;i<v.length;i++){var k=v.length-1-i,dd=DIG.indexOf(v[i]),pv=Math.pow(B,k);
+      parts.push((dd>9?'<b class="hx">'+dd+'</b>':dd)+"·"+B+supN(k));vals.push(dd*pv);sum+=dd*pv;}
+    out.innerHTML='<div class="digits" id="calcD"></div><div class="calcres">'+v+'<sub>'+B+'</sub> = '+parts.join(" + ")+'<br>= '+vals.join(" + ")+' = <b class="r">'+sum+'<sub>10</sub></b></div>';
+    renderDigits($("#calcD"),v,B);
+  }
+  n.addEventListener("input",upd);b.addEventListener("change",upd);upd();
+})();
+
+/* ===== Окно докладчика ===== */
+var SPEECH=[];try{SPEECH=JSON.parse(document.getElementById("speech").textContent);}catch(e){}
+var pw=null,lessonStart=null,pFont=21;
+function slideTitle(i){var sl=slides[i];if(!sl)return "конец";var h=sl.querySelector("h2,h1");return h?h.textContent.replace(/\s+/g," ").trim():"—";}
+function openPresenter(){
+  try{pw=window.open("","presenter","width=1000,height=760");}catch(e){pw=null;}
+  if(!pw){notes.innerHTML="<b>Окно докладчика заблокировано браузером.</b> Разрешите всплывающие окна для этого сайта (значок в адресной строке) и нажмите 🎤 ещё раз.";notes.classList.add("on");return;}
+  if(!lessonStart)lessonStart=Date.now();
+  var d=pw.document;d.open();
+  d.write('<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Докладчик · Системы счисления</title><style>'+
+  'body{margin:0;font-family:Nunito,"Segoe UI",Arial,sans-serif;background:#1d2346;color:#fff}'+
+  '.top{display:flex;align-items:center;gap:10px;padding:12px 18px;background:#141a36;position:sticky;top:0;flex-wrap:wrap}'+
+  '.top button{border:none;border-radius:10px;background:#f58a27;color:#fff;font:inherit;font-weight:800;font-size:18px;padding:8px 16px;cursor:pointer}'+
+  '.top button.g{background:#2c3563}.num{font-weight:800;font-size:20px}.stg{color:#f9b26f;font-weight:700}'+
+  '.tm{margin-left:auto;font-variant-numeric:tabular-nums;font-size:22px;font-weight:800;background:#2c3563;border-radius:10px;padding:6px 12px;cursor:pointer}'+
+  '.ttl{padding:14px 22px 0;font-size:26px;font-weight:800}.left{padding:4px 22px 0;color:#9fb0d8;font-size:16px}'+
+  '#txt{padding:10px 22px 30px;line-height:1.5}#txt p{margin:0 0 14px}'+
+  '.clk{display:inline-block;background:#f58a27;color:#fff;font-weight:800;font-size:.7em;border-radius:999px;padding:2px 10px;vertical-align:2px;margin-right:4px}'+
+  '.dir{color:#9fb0d8}b{color:#ffd38a}'+
+  '.nx{margin:0 22px 24px;padding:10px 14px;border-radius:12px;background:#2c3563;color:#c9d3f0;font-size:16px}'+
+  '.hint{padding:0 22px 20px;color:#7d89b5;font-size:14px}'+
+  '</style></head><body><div class="top"><button class="g" id="pv">‹ Назад</button><button id="nx">Дальше ›</button><span class="num" id="num"></span><span class="stg" id="stg"></span>'+
+  '<button class="g" id="am">A−</button><button class="g" id="ap">A+</button><span class="tm" id="tm" title="Нажмите, чтобы сбросить">00:00</span></div>'+
+  '<div class="ttl" id="ttl"></div><div class="left" id="left"></div><div id="txt"></div><div class="nx" id="nxt"></div>'+
+  '<div class="hint">Это окно видите только вы. В LiveDigital демонстрируйте вкладку или окно с презентацией, а не весь экран. Стрелки и пробел работают и здесь.</div></body></html>');
+  d.close();
+  var w=pw;
+  d.getElementById("pv").onclick=function(){prev();};
+  d.getElementById("nx").onclick=function(){next();};
+  d.getElementById("am").onclick=function(){pFont=Math.max(14,pFont-2);updPresenter();};
+  d.getElementById("ap").onclick=function(){pFont=Math.min(40,pFont+2);updPresenter();};
+  d.getElementById("tm").onclick=function(){lessonStart=Date.now();};
+  d.addEventListener("keydown",function(e){
+    if(["ArrowRight","PageDown"," ","Enter"].indexOf(e.key)>=0){e.preventDefault();next();}
+    else if(["ArrowLeft","PageUp","Backspace"].indexOf(e.key)>=0){e.preventDefault();prev();}});
+  w.setInterval(function(){if(!lessonStart)return;var t=Math.floor((Date.now()-lessonStart)/1000);
+    var el=w.document.getElementById("tm");if(el)el.textContent=String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");},1000);
+  updPresenter();
+  try{w.focus();}catch(e){}
+}
+function updPresenter(){
+  if(!pw||pw.closed)return;
+  try{
+    var d=pw.document,sl=slides[cur];if(!d.getElementById("txt"))return;
+    d.getElementById("num").textContent="Слайд "+(cur+1)+" / "+slides.length;
+    var st=stages[(+sl.dataset.stage)-1];d.getElementById("stg").textContent=st?st[0]:"";
+    d.getElementById("ttl").textContent=slideTitle(cur);
+    var left=sl.querySelectorAll(".step:not(.shown),.ans:not(.shown)").length;
+    d.getElementById("left").textContent=left?("Скрыто на слайде: "+left+" — открываются по клику"):"Всё на слайде открыто — следующий клик перейдёт дальше";
+    var tx=d.getElementById("txt");tx.innerHTML=SPEECH[cur]||sl.dataset.note||"";tx.style.fontSize=pFont+"px";
+    d.getElementById("nxt").textContent=cur<slides.length-1?("Следующий слайд: "+slideTitle(cur+1)):"Это последний слайд";
+  }catch(e){}
+}
+
+var deck=$("#deck"),slides=$$(".slide"),bar=$("#bar"),notes=$("#notes"),cur=0;
+function fit(){var s=Math.min(innerWidth/1280,innerHeight/720);deck.style.transform="scale("+s+")";}
+addEventListener("resize",fit);fit();
+var stages=JSON.parse($("#stages").textContent);
+var stEls=stages.map(function(s,i){var d=document.createElement("div");d.className="st";
+  d.textContent=s[0]==="Домашнее задание"?"Дом. задание":s[0];d.title=s[0]+" — "+s[1]+" мин";
+  d.onclick=function(){for(var k=0;k<slides.length;k++){if(+slides[k].dataset.stage===i+1){go(k,"all");return;}}};return d;});
+function mk(t,f,ti){var b=document.createElement("button");b.className="nb";b.textContent=t;b.onclick=f;if(ti)b.title=ti;return b;}
+var cnt=document.createElement("div");cnt.className="cnt";
+[mk("‹",function(){prev();},"Назад (←)")].concat(stEls,[cnt,mk("✎",function(){notes.classList.toggle("on");},"Заметки учителю (N)"),mk("🎤",function(){openPresenter();},"Окно докладчика с текстом (P)"),mk("›",function(){next();},"Дальше (→ или пробел)")]).forEach(function(el){bar.appendChild(el);});
+function go(k,mode){
+  slides[cur].classList.remove("active");cur=Math.max(0,Math.min(slides.length-1,k));
+  var s=slides[cur];s.classList.add("active");
+  $$(".step,.ans",s).forEach(function(e){e.classList.toggle("shown",mode==="all");});
+  $$(".tcard",s).forEach(function(e){e.classList.toggle("open",mode==="all");});
+  var stg=+s.dataset.stage;stEls.forEach(function(e,i){e.classList.toggle("cur",i+1===stg);e.classList.toggle("done",i+1<stg);});
+  cnt.textContent=(cur+1)+" / "+slides.length;
+  notes.innerHTML=SPEECH[cur]||("<b>Учителю:</b> "+(s.dataset.note||"—"));updPresenter();
+  try{history.replaceState(null,"","#"+(cur+1));}catch(e){}
+}
+function next(){var s=slides[cur],h=s.querySelector(".step:not(.shown),.ans:not(.shown)");if(h){h.classList.add("shown");updPresenter();return;}if(cur<slides.length-1)go(cur+1);}
+function prev(){if(cur>0)go(cur-1,"all");}
+addEventListener("keydown",function(e){
+  if(e.target&&e.target.closest&&e.target.closest("input,select,textarea"))return;
+  if(["ArrowRight","PageDown"," ","Enter"].indexOf(e.key)>=0){e.preventDefault();next();}
+  else if(["ArrowLeft","PageUp","Backspace"].indexOf(e.key)>=0){e.preventDefault();prev();}
+  else if(e.key.length===1&&"fFаА".indexOf(e.key)>=0){if(document.fullscreenElement){document.exitFullscreen();}else if(document.documentElement.requestFullscreen){var r=document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(function(){});}}
+  else if(e.key.length===1&&"nNтТ".indexOf(e.key)>=0){notes.classList.toggle("on");}
+  else if(e.key.length===1&&"pPзЗ".indexOf(e.key)>=0){openPresenter();}
+  else if(e.key==="Home"){go(0);}
+});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".ans");if(a)a.classList.add("shown");});
+addEventListener("hashchange",function(){var n=parseInt(location.hash.slice(1),10);if(n&&n-1!==cur)go(n-1,"all");});
+go((parseInt(location.hash.slice(1),10)||1)-1);
+</script>
+</body>
+</html>
