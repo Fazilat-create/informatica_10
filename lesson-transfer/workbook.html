@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Рабочая тетрадь · Перевод чисел между системами счисления</title>
+<meta name="theme-color" content="#6C4CE0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Unbounded:wght@500;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Unbounded:wght@500;700&display=swap"></noscript>
+<style>
+:root{--bg:#FBF7F2;--card:#fff;--ink:#2B2440;--ink2:#5D5672;--line:#ECE4DA;--violet:#6C4CE0;--violet-d:#4F33B8;--violet-s:#EFEAFF;--mint:#1F9E85;--mint-s:#E3F6F1;--coral:#E8634A;--coral-s:#FDECE8;--amber:#F2B01E;--amber-s:#FFF4D1;--orange:#F26722}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:'Unbounded','Nunito',sans-serif;line-height:1.2;margin:0}
+h1{font-size:clamp(24px,5vw,34px)}
+h2{font-size:clamp(19px,3.6vw,23px)}
+h3{font-size:17px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;min-height:58px}
+.brand img{height:30px;display:block}
+.txtlogo{font-family:'Unbounded',sans-serif;font-weight:700;font-size:15px;background:var(--orange);color:#fff;padding:6px 12px;border-radius:999px;display:none}
+.sub{font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scorebox{margin-left:auto;font-weight:800;background:var(--violet-s);color:var(--violet-d);border-radius:999px;padding:6px 12px;white-space:nowrap;font-size:15px}
+main{padding:22px 0 80px}
+.hero{background:linear-gradient(120deg,#6C4CE0,#8B6CF0 60%,#F07A5A);color:#fff;border-radius:24px;padding:22px}
+.hero small{font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+.hero p{margin:8px 0 0;opacity:.95}
+.card{background:var(--card);border-radius:20px;box-shadow:0 6px 24px rgba(60,40,120,.08);padding:18px;margin-top:16px}
+.card.soft{background:var(--amber-s);box-shadow:none}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.g2{grid-template-columns:1fr}}
+label.f{display:block}
+label.f>span{display:block;font-weight:800;margin-bottom:5px}
+input[type=text]{width:100%;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font-size:17px;outline:none;min-height:46px}
+input[type=text]:focus{border-color:var(--violet);box-shadow:0 0 0 4px var(--violet-s)}
+.level{display:flex;align-items:center;gap:10px;margin:30px 0 4px}
+.level .lv{white-space:nowrap;flex:none;font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;border-radius:999px;padding:5px 12px;color:#fff;background:var(--mint)}
+.level.l2 .lv{background:var(--violet)}
+.level.l3 .lv{background:var(--coral)}
+.level p{margin:0;color:var(--ink2);font-size:15px}
+.task .tn{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--violet);color:#fff;font-weight:800;margin-right:10px;vertical-align:-2px;font-family:'Unbounded',sans-serif;font-size:15px}
+.task .q{margin:10px 0 0}
+.ege{display:inline-block;font-size:13px;font-weight:800;background:var(--coral-s);color:var(--coral);border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:3px}
+.mono,.num{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800}
+sub{font-size:.7em}
+.items{display:grid;gap:10px;margin-top:12px}
+.it{border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;transition:.2s}
+.it .lbl{font-size:20px;min-width:120px}
+.it .lbl small{display:block;font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;color:var(--ink2)}
+.it input{flex:1 1 140px;max-width:220px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800}
+.it .go{border:0;border-radius:12px;background:var(--violet);color:#fff;font-weight:800;padding:10px 16px;min-height:46px}
+.it .go:disabled{opacity:.5;cursor:default}
+.it .fb{flex-basis:100%;font-weight:800;font-size:15px;min-height:0}
+.it.ok{border-color:#7cc36a;background:#F4FCF9}
+.it.ok .fb{color:var(--mint)}
+.it.no{border-color:#e59a88;background:#FFF8F5}
+.it.no .fb{color:var(--coral)}
+.yn{display:flex;gap:8px}
+.yn button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 18px;font-weight:800;min-height:44px}
+.yn button:disabled{cursor:default}
+.yn button.pick-ok{background:var(--mint);border-color:var(--mint);color:#fff}
+.yn button.pick-no{background:var(--coral);border-color:var(--coral);color:#fff}
+.yn button.right{border-color:var(--mint);color:var(--mint)}
+.tools{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.lnk{border:0;background:none;color:var(--violet-d);font-weight:800;text-decoration:underline;padding:4px 0;font-size:15px}
+.lnk:disabled{color:#b9b3c8;text-decoration:none;cursor:default}
+.hint{display:none;margin-top:8px;background:var(--amber-s);border-radius:12px;padding:10px 12px;font-size:16px}
+.hint.on{display:block}
+.hint.sol{background:var(--mint-s)}
+details.ref{margin-top:16px;background:#fff;border-radius:20px;box-shadow:0 6px 24px rgba(60,40,120,.08);padding:0 18px}
+details.ref summary{cursor:pointer;font-weight:800;padding:14px 0;font-size:17px}
+.reftab{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-bottom:12px}
+.reftab div{background:var(--violet-s);border-radius:10px;padding:6px 8px;text-align:center;font-weight:800;font-size:15px}
+.reftab div span{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--violet-d);font-size:17px}
+.final{background:var(--violet-s);box-shadow:none}
+.final .big{font-family:'Unbounded',sans-serif;font-size:30px;color:var(--violet-d)}
+.status{font-weight:800}
+.status.warn{color:var(--coral)}.status.okk{color:var(--mint)}
+.howto{counter-reset:s;list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.howto li{position:relative;padding:10px 12px 10px 48px;background:#fff;border-radius:12px}
+.howto li::before{counter-increment:s;content:counter(s);position:absolute;left:12px;top:9px;width:26px;height:26px;border-radius:50%;background:var(--violet);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{border:0;border-radius:14px;padding:12px 20px;font-weight:800;min-height:50px}
+.btn.mint{background:var(--mint);color:#fff}
+.btn.ghost{background:#fff;color:var(--ink2);border:2px solid var(--line)}
+pre{white-space:pre-wrap;font-family:inherit;font-size:14px;margin:0;padding-bottom:12px}
+details.prev{margin-top:12px;background:#fff;border-radius:14px;padding:0 14px}
+details.prev summary{cursor:pointer;font-weight:800;padding:12px 0}
+textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
+.reset{background:none;border:0;color:var(--ink2);text-decoration:underline;font-size:14px;margin-top:22px}
+.confirm{display:none;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.confirm.show{display:flex}
+.confirm button{border:0;border-radius:10px;padding:8px 14px;font-weight:800}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#2B2440;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:50;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.warnbox{display:none;background:var(--coral-s);color:#8a2f1f;border-radius:14px;padding:10px 14px;margin-top:14px;font-weight:700;font-size:15px}
+@media print{
+  header.top,.tools,.go,.actions,.reset,.confirm,details.prev,.toast,.scorebox,.yn button:not(.pick-ok):not(.pick-no){display:none!important}
+  body{background:#fff;font-size:13pt}
+  .card,details.ref{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+  details.ref{display:block}
+  .hint{display:none!important}
+  .it input{border:none;border-bottom:1.5px solid #888;border-radius:0}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="brand"><img id="logo" src="../logo.png" alt="Umaclass" onerror="this.style.display='none';document.getElementById('txtlogo').style.display='inline-block'"><span class="txtlogo" id="txtlogo">Umaclass</span></span>
+  <span class="sub">Рабочая тетрадь · 10 класс</span>
+  <span class="scorebox" id="scoreTop">0 / 0</span>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <small>Рабочая тетрадь · самостоятельная работа</small>
+    <h1>Перевод чисел между системами счисления</h1>
+    <p>За 6 минут реши несколько заданий уровней 1–2 или выбери мини-ЕГЭ вместе с учителем. Остальное — резерв. Три уровня: от разминки до задач как в ЕГЭ. Решай в тетради, ответ вписывай сюда и нажимай «Проверить». Если не получается — есть подсказка, а после двух ошибок — решение. В конце отправь результат в чат урока.</p>
+    
+  </div>
+  <div class="warnbox" id="inapp">Ты открыла страницу внутри мессенджера — ответы могут не сохраниться. Лучше нажми «⋮» и выбери «Открыть в браузере».</div>
+
+  <div class="card">
+    <div class="g2">
+      <label class="f"><span>Фамилия и имя</span><input type="text" data-k="name" placeholder="Иванова Амина" autocomplete="name" enterkeyhint="next"></label>
+      <label class="f"><span>Класс</span><input type="text" data-k="cls" placeholder="10 А" enterkeyhint="done"></label>
+    </div>
+  </div>
+
+  <details class="ref">
+    <summary>📌 Шпаргалка (нажми, чтобы открыть)</summary>
+    <p style="margin-top:0"><b>Развёрнутая форма:</b> разряды нумеруем справа налево с 0, каждую цифру умножаем на основание в степени номера разряда.<br><span class="mono">245<sub>8</sub> = 2·8² + 4·8¹ + 5·8⁰ = 128 + 32 + 5 = 165</span></p>
+    <p><b>Из десятичной:</b> дели на новое основание до нулевого частного; остатки читай снизу вверх. Например, 13 : 2 → остатки 1, 0, 1, 1 → 1101₂.</p><p><b>Цифры:</b> от 0 до «основание − 1». A=10, B=11, C=12, D=13, E=14, F=15.</p>
+    <p style="margin-bottom:6px"><b>Степени двойки:</b></p>
+    <div class="reftab" id="pow2"></div>
+  </details>
+
+  <div class="level l1"><span class="lv">Уровень 1</span><p>Разминка</p></div>
+  <div class="card task" id="t1"></div>
+  <div class="card task" id="t2"></div>
+
+  <div class="level l2"><span class="lv">Уровень 2</span><p>Посложнее</p></div>
+  <div class="card task" id="t3"></div>
+  <div class="card task" id="t4"></div>
+
+  <div class="level l3"><span class="lv">Уровень 3</span><p>По мотивам ЕГЭ — задание 14 «Системы счисления»</p></div>
+  <div class="card task" id="t5"></div>
+  <div class="card task" id="t6"></div>
+  <div class="card task" id="t7"></div><div class="card task" id="t8"></div><div class="card task" id="t9"></div><div class="card task" id="t10"></div>
+
+  <div class="card final">
+    <h2>Итог и отправка</h2>
+    <p style="margin:8px 0 0">Результат: <span class="big" id="scoreBig">0</span> <span id="scoreOf"></span></p>
+    <p class="status" id="status" style="margin-top:8px"></p>
+    <ol class="howto">
+      <li>Нажми <b>«Скопировать результат»</b> — получится короткое сообщение.</li>
+      <li>Вставь его в <b>чат урока</b> и отправь: долгое нажатие → «Вставить» или Ctrl + V.</li>
+    </ol>
+    <div class="actions">
+      <button class="btn mint" id="copy" type="button">Скопировать результат</button>
+      <button class="btn ghost" id="share" type="button" style="display:none">📤 Поделиться</button>
+      <button class="btn ghost" onclick="window.print()">Печать / PDF</button>
+    </div>
+    <details class="prev"><summary>Посмотреть сообщение</summary><pre id="preview"></pre></details>
+    <label class="f" id="manualWrap" style="display:none;margin-top:12px"><span>Не скопировалось? Выдели текст и скопируй вручную</span><textarea id="manual" readonly></textarea></label>
+  </div>
+  <button class="reset" id="reset" type="button">Начать заново (всё стереть)</button>
+  <div class="confirm" id="confirm"><span style="font-size:14px;color:#5D5672">Точно стереть все ответы?</span><button id="yes" type="button" style="background:#E8634A;color:#fff">Да, стереть</button><button id="no" type="button" style="background:#fff">Нет</button></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var KEY="tetrad-transfer-10-v1";
+var $=function(s,el){return (el||document).querySelector(s);};
+var $$=function(s,el){return Array.prototype.slice.call((el||document).querySelectorAll(s));};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function norm(s){return String(s==null?"":s).replace(/\s+/g,"").replace(/,/g,".").toUpperCase();}
+
+/* ===== Задания ===== */
+var TASKS=[{"id": "t1", "title": "Вспомни основание", "q": "Найди наименьшее основание.", "type": "num", "ege": 0, "items": [{"k": "a", "lbl": "72ₓ", "a": "8", "hint": "Самая большая цифра 7.", "sol": "7 + 1 = 8"}]}, {"id": "t2", "title": "В десятичную", "q": "Запиши развёрнутую форму.", "type": "num", "ege": 0, "items": [{"k": "a", "lbl": "10010₂", "a": "18", "hint": "16 + 2", "sol": "16 + 2 = 18"}, {"k": "b", "lbl": "46₈", "a": "38", "hint": "4·8 + 6", "sol": "32 + 6 = 38"}, {"k": "c", "lbl": "2D₁₆", "a": "45", "hint": "D = 13", "sol": "32 + 13 = 45"}]}, {"id": "t3", "title": "В двоичную", "q": "Дели на 2, записывай остатки.", "type": "num", "ege": 0, "items": [{"k": "a", "lbl": "14₁₀", "a": "1110", "hint": "Первый остаток 0.", "sol": "14→7→3→1→0; остатки 0,1,1,1."}, {"k": "b", "lbl": "23₁₀", "a": "10111", "hint": "Первый остаток 1.", "sol": "23→11→5→2→1→0; остатки 1,1,1,0,1."}]}, {"id": "t4", "title": "В восьмеричную и шестнадцатеричную", "q": "Введи только цифры ответа без основания.", "type": "num", "ege": 0, "items": [{"k": "a", "lbl": "29₁₀ → ?₈", "a": "35", "hint": "29 : 8 = 3, остаток 5.", "sol": "Остатки 5,3 → 35"}, {"k": "b", "lbl": "47₁₀ → ?₁₆", "a": "2F", "hint": "47 : 16 = 2, остаток 15.", "sol": "Остатки F,2 → 2F"}]}, {"id": "t5", "title": "Через десятичную", "q": "Дополнительное задание.", "type": "num", "ege": 0, "items": [{"k": "a", "lbl": "11100₂ → ?₈", "a": "34", "hint": "Сначала получи 28.", "sol": "28 : 8 = 3, ост. 4 → 34"}]}, {"id": "t6", "title": "Сколько единиц?", "q": "Упрощённый аналог задания 14.", "type": "num", "ege": 1, "items": [{"k": "a", "lbl": "27₁₀", "a": "4", "hint": "Переведи в двоичную.", "sol": "27 = 11011₂, четыре единицы."}]}, {"id": "t7", "title": "Сколько нулей?", "q": "Без ведущих нулей.", "type": "num", "ege": 1, "items": [{"k": "a", "lbl": "20₁₀", "a": "3", "hint": "Переведи в двоичную.", "sol": "20 = 10100₂, три нуля."}]}, {"id": "t8", "title": "Найди основание", "q": "Запиши развёрнутую форму и реши уравнение.", "type": "num", "ege": 1, "items": [{"k": "a", "lbl": "32ₓ = 23₁₀", "a": "7", "hint": "3x + 2 = 23", "sol": "3x = 21; x = 7. Цифры меньше 7."}, {"k": "b", "lbl": "21ₓ = 17₁₀", "a": "8", "hint": "2x + 1 = 17", "sol": "2x = 16; x = 8."}]}, {"id": "t9", "title": "Единицы в двоичной записи", "q": "Сколько единиц в двоичной записи выражения?", "type": "num", "ege": 1, "items": [{"k": "a", "lbl": "2⁶ + 2³ + 1", "a": "3", "hint": "1 = 2⁰", "sol": "Три различные степени двойки, значит три единицы."}, {"k": "b", "lbl": "4⁴ + 8² + 2", "a": "3", "hint": "4⁴ = 2⁸; 8² = 2⁶", "sol": "2⁸ + 2⁶ + 2¹: три единицы."}]}, {"id": "t10", "title": "Нули и единицы", "q": "Не учитывай нули перед первой единицей.", "type": "num", "ege": 1, "items": [{"k": "a", "lbl": "2⁷ + 1 — сколько нулей?", "a": "6", "hint": "1 = 2⁰. Единицы стоят в разрядах 7 и 0.", "sol": "2⁷ + 2⁰ соответствует записи 10000001₂: шесть нулей."}, {"k": "b", "lbl": "2⁹ − 1 — сколько единиц?", "a": "9", "hint": "Вспомни двоичный банк: возьми все купюры меньше 2⁹.", "sol": "511 = 256 + 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1. Девять купюр, значит девять единиц."}]}];
+
+/* ===== Состояние ===== */
+var blank=function(){return {name:"",cls:"",a:{}};};
+var S=blank();
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==="object"){S=blank();S.name=o.name||"";S.cls=o.cls||"";S.a=(o.a&&typeof o.a==="object")?o.a:{};}}}catch(e){S=blank();}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function st(tid,k){var id=tid+k;if(!S.a[id]||typeof S.a[id]!=="object")S.a[id]={v:"",tries:0,ok:false};return S.a[id];}
+function total(){var n=0;TASKS.forEach(function(t){n+=t.items.length;});return n;}
+function score(){var n=0;TASKS.forEach(function(t){t.items.forEach(function(it){var a=S.a[t.id+it.k];if(a&&a.ok)n++;});});return n;}
+
+/* ===== Отрисовка ===== */
+function renderTask(t,idx){
+  var box=document.getElementById(t.id);
+  var h='<h2><span class="tn">'+(idx+1)+'</span>'+t.title+(t.ege?'<span class="ege">По мотивам ЕГЭ · 14</span>':'')+'</h2><p class="q">'+t.q+'</p><div class="items">';
+  t.items.forEach(function(it){
+    var a=st(t.id,it.k),cls=a.ok?"ok":(a.tries>0?"no":"");
+    h+='<div class="it '+cls+'" data-k="'+it.k+'"><span class="lbl num">'+it.lbl+(it.small?'<small>'+it.small+'</small>':'')+'</span>';
+    if(t.type==="yn"){
+      var done=a.v!=="";
+      h+='<div class="yn">'+["да","нет"].map(function(v){var c="";if(done){if(v===a.v)c=a.ok?"pick-ok":"pick-no";else if(v===it.a)c="right";}
+        return '<button type="button" data-v="'+v+'" class="'+c+'" '+(done?"disabled":"")+'>'+v+'</button>';}).join("")+'</div>';
+      h+='<div class="fb">'+(done?(a.ok?"✓ Верно! ":"✗ Правильный ответ: «"+it.a+"». ")+it.why:"")+'</div>';
+    }else{
+      h+='<input type="text" value="'+esc(a.v)+'" inputmode="text" autocomplete="off" enterkeyhint="go" aria-label="Ответ" '+(a.ok?"disabled":"")+'>';
+      h+='<button class="go" type="button" '+(a.ok?"disabled":"")+'>Проверить</button>';
+      h+='<div class="fb">'+(a.ok?"✓ Верно!"+(a.tries>1?" (с "+a.tries+"-й попытки)":""):(a.tries>0?"✗ Пока неверно — проверь вычисления. Попыток: "+a.tries:""))+'</div>';
+      h+='<div class="tools"><button class="lnk bh" type="button">Подсказка</button><button class="lnk bs" type="button" '+((a.tries>=2||a.ok)?"":"disabled")+' title="Откроется после двух попыток">Решение'+((a.tries>=2||a.ok)?"":" (после 2 попыток)")+'</button></div>';
+      h+='<div class="hint hh">💡 '+it.hint+'</div><div class="hint sol hs">✅ '+it.sol+'</div>';
+    }
+    h+='</div>';
+  });
+  box.innerHTML=h+'</div>';
+  $$(".it",box).forEach(function(row){
+    var it=t.items.filter(function(x){return x.k===row.dataset.k;})[0],a=st(t.id,it.k);
+    if(t.type==="yn"){
+      $$(".yn button",row).forEach(function(b){b.onclick=function(){if(a.v!=="")return;a.v=b.dataset.v;a.tries=1;a.ok=(a.v===it.a);save();renderTask(t,idx);upd();};});
+      return;
+    }
+    var inp=$("input",row),go=$(".go",row);
+    var check=function(){
+      var v=inp.value.trim();if(!v){inp.focus();toast("Сначала впиши ответ");return;}
+      a.v=v;a.tries=(a.tries||0)+1;a.ok=(norm(v)===norm(it.a));save();renderTask(t,idx);upd();
+      var nr=$('.it[data-k="'+it.k+'"]',box);
+      if(a.ok){var nx=nextInput(nr);if(nx)nx.focus();}else{var i2=$("input",nr);if(i2){i2.focus();i2.select();}}
+    };
+    go.onclick=check;
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();check();}});
+    inp.addEventListener("input",function(){a.v=inp.value;save();upd();});
+    $(".bh",row).onclick=function(){$(".hh",row).classList.toggle("on");};
+    $(".bs",row).onclick=function(){if(a.tries>=2||a.ok)$(".hs",row).classList.toggle("on");};
+  });
+}
+function nextInput(row){var all=$$("main .it input:not([disabled])");for(var i=0;i<all.length;i++){if(row.compareDocumentPosition(all[i])&Node.DOCUMENT_POSITION_FOLLOWING)return all[i];}return null;}
+
+/* ===== Отчёт ===== */
+function report(){
+  var L=["📒 Рабочая тетрадь «Системы счисления»",(S.name.trim()||"Имя не указано")+(S.cls.trim()?", "+S.cls.trim():"")+" — "+score()+" из "+total()];
+  var per=[],err=[],late=[],none=[];
+  TASKS.forEach(function(t,i){
+    var ok=0;
+    t.items.forEach(function(it){var a=S.a[t.id+it.k]||{v:"",tries:0,ok:false},code=(i+1)+it.k.replace("a","а").replace("b","б").replace("c","в").replace("d","г").replace("e","д");
+      if(a.ok){ok++;if(a.tries>1)late.push(code);}
+      else if(a.v&&a.tries)err.push(code+" ("+String(a.v).slice(0,12)+")");
+      else none.push(code);});
+    per.push((i+1)+") "+ok+"/"+t.items.length);
+  });
+  L.push(per.join("  "));
+  if(err.length)L.push("Ошибки: "+err.join(", "));
+  if(late.length)L.push("Не с первой попытки: "+late.join(", "));
+  if(none.length)L.push("Не решено: "+none.join(", "));
+  if(!err.length&&!late.length&&!none.length)L.push("Всё верно с первой попытки 🎉");
+  return L.join("\n");
+}
+function upd(){
+  var s=score(),n=total();
+  $("#scoreTop").textContent=s+" / "+n;$("#scoreBig").textContent=s;$("#scoreOf").textContent="из "+n;
+  var miss=[];if(!S.name.trim())miss.push("фамилия и имя");
+  var left=0;TASKS.forEach(function(t){t.items.forEach(function(it){var a=S.a[t.id+it.k];if(!a||(!a.ok&&!a.tries))left++;});});
+  if(left)miss.push("не проверено ответов: "+left);
+  var el=$("#status");el.className="status "+(miss.length?"warn":"okk");
+  el.textContent=miss.length?"Ещё не всё: "+miss.join(", ")+". Отправить можно и так.":"Всё готово — можно отправлять!";
+  $("#preview").textContent=report();
+}
+function toast(t){var el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove("show");},2600);}
+
+$("#copy").onclick=function(){
+  var txt=report();
+  function fallback(){var ta=document.createElement("textarea");ta.value=txt;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}ta.remove();
+    if(ok)toast("Скопировано! Вставь в чат урока");else{toast("Не получилось — скопируй вручную");$("#manualWrap").style.display="";$("#manual").value=txt;$("#manual").focus();$("#manual").select();}}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(function(){toast("Скопировано! Вставь в чат урока");},fallback);}else fallback();
+};
+if(navigator.share){var sh=$("#share");sh.style.display="";sh.onclick=function(){navigator.share({text:report()}).catch(function(){});};}
+$("#reset").onclick=function(){$("#confirm").classList.add("show");};
+$("#no").onclick=function(){$("#confirm").classList.remove("show");};
+$("#yes").onclick=function(){try{localStorage.removeItem(KEY);}catch(e){}S=blank();$("#confirm").classList.remove("show");init();scrollTo(0,0);};
+
+/* шпаргалка: степени двойки */
+(function(){var h="";for(var k=0;k<=12;k++)h+='<div>2<sup>'+k+'</sup> =<span>'+Math.pow(2,k)+'</span></div>';$("#pow2").innerHTML=h;})();
+/* мессенджеры */
+(function(){var ua=navigator.userAgent||"";if(/Telegram|VKClient|vkclient|Instagram|FBAN|FBAV/i.test(ua))$("#inapp").style.display="block";})();
+
+function init(){
+  $$("input[data-k]").forEach(function(el){el.value=S[el.dataset.k]||"";el.oninput=function(){S[el.dataset.k]=el.value;save();upd();};});
+  TASKS.forEach(function(t,i){renderTask(t,i);});upd();
+}
+load();init();
+</script>
+</body>
+</html>

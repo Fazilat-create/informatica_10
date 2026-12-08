@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Перевод чисел · 10 класс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=PT+Serif:wght@700&family=Amiri&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=PT+Serif:wght@700&family=Amiri&display=swap"></noscript>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%}
+body{font-family:"Nunito","Segoe UI",Arial,sans-serif;color:#1d2346;background:#2b2116;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{position:relative;width:1280px;height:720px;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;background:#fbf3e6;overflow:hidden;display:none;border-radius:6px}
+.slide.active{display:block}
+.slide::before{content:"";position:absolute;width:520px;height:420px;border-radius:50%;background:#f9e4c8;left:-260px;top:-230px}
+.slide::after{content:"";position:absolute;width:480px;height:360px;border-radius:50%;background:#f9e4c8;right:-240px;bottom:-230px}
+.inner{position:absolute;inset:0;padding:74px 64px 66px 64px;z-index:2}
+.stagetag{position:absolute;top:22px;left:64px;z-index:3;background:#f58a27;color:#fff;font-size:17px;padding:6px 16px 7px;border-radius:16px 16px 16px 4px}
+.stagetag b{font-weight:800}
+#deck h1{font-family:"PT Serif",Georgia,serif;font-weight:700;font-size:54px;line-height:1.06}
+#deck h2{font-family:"PT Serif",Georgia,serif;font-weight:700;font-size:38px;line-height:1.1;margin-bottom:16px}
+#deck h3{font-size:23px;font-weight:800;color:#e8741a;margin-bottom:8px}
+#deck p,#deck li{font-size:24px;line-height:1.36}
+#deck .lead{font-size:26px;margin-bottom:14px}
+.muted{color:#6b5a4a}
+.red{color:#c94a3a}.green{color:#3f8a3a}
+.row{display:flex;gap:22px}
+.col{flex:1;min-width:0}
+#deck .card{background:#fffaf3;border:2px solid #f6c597;border-radius:24px;padding:16px 22px;position:relative}
+#deck .card.soft{background:#fce3c6;border-color:#fce3c6}
+#deck .card.blue{background:#e6f0fa;border-color:#bcd4ee}
+#deck .card.green{background:#eaf4e1;border-color:#c5dfb0}
+.rule{background:#fff3c4;border:3px solid #f2c94c;border-radius:22px;padding:12px 22px;font-size:23px;line-height:1.35}
+.rule b{color:#b8650f}
+.num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#f58a27;color:#fff;font-weight:800;font-size:20px;margin-right:12px;flex:none}
+.list{list-style:none}
+.list li{display:flex;align-items:center;margin:8px 0}
+.step{opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+.step.shown{opacity:1;transform:none}
+.ans{display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:38px;border-radius:12px;padding:0 10px;cursor:pointer;vertical-align:middle}
+.ans:not(.shown){background:#fff;border:2px dashed #f5b27a}
+.ans:not(.shown)>*{visibility:hidden}
+.ans.shown{color:#2f7d32;background:#eaf6e3;border:2px solid #b9dca6;font-weight:700}
+.ans.bad.shown{color:#b23c2c;background:#fbe5df;border-color:#e59a88}
+.btn-o{border:none;border-radius:14px;padding:12px 26px;font-size:22px;font-weight:800;background:#f58a27;color:#fff;text-decoration:none;display:inline-block}
+.tile{background:#fffaf3;border:2px solid #f6c597;border-radius:22px;padding:14px 16px}
+.tile .e{font-size:34px;line-height:1}
+.tile b{display:block;font-size:21px;margin-top:4px}
+.tile span{display:block;font-size:18px;color:#5b4a3a;margin-top:4px;line-height:1.32}
+.tile span b{display:inline;font-size:inherit;margin:0;color:#1d2346}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tcard{background:#fff;border:2.5px solid #f1d6b6;border-radius:18px;padding:10px;min-height:104px;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+.tcard .v{font-size:26px;font-weight:800;font-family:ui-monospace,Consolas,monospace}
+.tcard .t{font-size:17px;font-weight:800;border-radius:999px;padding:3px 12px;opacity:0;transition:opacity .3s}
+.tcard.open{border-color:#7cc36a;background:#f4fbef}
+.tcard.open .t{opacity:1;background:#2f7d32;color:#fff}
+.tcard.warn.open{border-color:#e59a88;background:#fdf1ee}
+.tcard.warn.open .t{background:#c94a3a}
+code,.mono{font-family:ui-monospace,Consolas,"Courier New",monospace}
+.codeline{background:#1d2346;color:#ffd38a;border-radius:12px;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:14px;word-break:break-all;line-height:1.35}
+
+/* имя файла крупно */
+.fname{display:flex;align-items:flex-start;justify-content:center;gap:4px;margin:16px 0 6px}
+.fname>div{text-align:center}
+.fname .big{font-family:ui-monospace,Consolas,monospace;font-size:50px;font-weight:800;border-radius:16px;padding:4px 16px;display:inline-block}
+.fname .nm{background:#eaf6e3;color:#2f7d32}
+.fname .dt{font-size:50px;font-weight:800;padding-top:4px}
+.fname .ex{background:#fde0db;color:#b23c2c}
+.fname small{display:block;font-size:18px;color:#6b5a4a;margin-top:6px;line-height:1.25}
+
+/* сегменты пути */
+.sg{display:inline-block;border-radius:9px;padding:1px 8px;font-weight:800;font-family:ui-monospace,Consolas,monospace}
+.sg.d{background:#dbe8f7;color:#2f5f9e}
+.sg.f{background:#ffe6cc;color:#a85a12}
+.sg.n{background:#e2f2d8;color:#2f7d32}
+.sg.e{background:#fde0db;color:#b23c2c}
+.sep{font-family:ui-monospace,Consolas,monospace;font-weight:800;color:#1d2346;margin:0 2px;font-size:1.1em}
+.addr{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:22px}
+.addr .lbl{font-weight:800;margin-right:8px;min-width:190px}
+.addr .gt{color:#b08a66;font-weight:800}
+.pathout{background:#fff;border:3px dashed #f5b27a;border-radius:18px;padding:12px 16px;font-size:22px;min-height:62px;display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.pathout.on{border-style:solid;border-color:#7cc36a;background:#f4fbef}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:16px;margin-top:8px;color:#5b4a3a}
+
+/* дерево папок */
+.tree{background:#fff;border:2px solid #f1d6b6;border-radius:20px;padding:12px 18px;font-size:20px}
+.tree ul{list-style:none;margin:0}
+.tree ul ul{margin-left:14px;padding-left:22px;border-left:2px solid #f1c9a0}
+.tree li{position:relative;margin:0!important;display:block!important;font-size:inherit!important;line-height:1.3!important}
+.tree ul ul>li::before{content:"";position:absolute;left:-22px;top:15px;width:18px;border-top:2px solid #f1c9a0}
+.tree .it{display:inline-flex;align-items:center;gap:6px;padding:1px 8px;border-radius:9px;border:2px solid transparent;white-space:nowrap}
+.tree.live .it{cursor:pointer}
+.tree.live .it:hover{background:#fff6ea}
+.tree .it.hl{background:#ffe6cc;border-color:#f5b27a}
+.tree .it.sel{background:#e2f2d8;border-color:#7cc36a}
+.tree .it.dir b{font-weight:800}
+.tree .tg{font-style:normal;font-size:15px;font-weight:800;color:#fff;background:#3c6fa8;border-radius:999px;padding:1px 10px;margin-left:8px}
+.tree .tg.o{background:#f58a27}.tree .tg.g{background:#2f7d32}
+
+/* запрещённые символы */
+.forb{display:flex;gap:8px;flex-wrap:wrap}
+.forb span{font-family:ui-monospace,Consolas,monospace;font-size:34px;font-weight:800;width:56px;height:60px;border-radius:14px;background:#fbe5df;border:2.5px solid #e59a88;color:#b23c2c;display:flex;align-items:center;justify-content:center}
+.qline{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:2px solid #f1d6b6;border-radius:14px;padding:6px 12px;margin-bottom:8px}
+.qline code{font-size:21px;font-weight:800}
+.qline .ans{font-size:18px}
+
+/* загрузки на телефоне */
+.phone{width:330px;background:#1d2346;border-radius:36px;padding:14px 12px;flex:none}
+.phone .scr{background:#fff;border-radius:24px;padding:10px 12px 14px;height:430px;overflow:hidden}
+.phone .top{font-weight:800;font-size:19px;padding:4px 4px 8px;border-bottom:1.5px solid #eee;margin-bottom:6px}
+.phone .fl{display:flex;align-items:center;gap:8px;font-size:17px;padding:5px 4px;border-bottom:1px solid #f3f3f3;white-space:nowrap;overflow:hidden}
+.phone .fl small{margin-left:auto;color:#999;font-size:13px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.chips span{background:#fff;border:2px solid #f1d6b6;border-radius:12px;padding:5px 12px;font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:21px}
+.fake{display:flex;align-items:center;gap:16px;background:#fff;border:2px solid #f1d6b6;border-radius:18px;padding:12px 16px;margin-top:8px}
+.fake .e{font-size:50px;line-height:1}
+.fake code{font-size:26px;font-weight:800}
+.move{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;background:#fff;border:2px solid #f1d6b6;border-radius:16px;padding:8px 14px;margin-top:8px;font-size:21px}
+.move .e{font-size:28px}
+
+.cl{display:flex;gap:6px;margin:8px 0}
+.cl i{width:74px;height:54px;border-radius:10px;border:2.5px solid #f1c9a0;background:#fff;position:relative;overflow:hidden;font-style:normal;font-size:14px;color:#8a6a4a;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px}
+.cl i b{position:absolute;left:0;top:0;bottom:0;background:#f9c393;z-index:0}
+.cl i span{position:relative;z-index:1;font-weight:800}
+table.lg{border-collapse:separate;border-spacing:0;border:2px solid #bcd4ee;border-radius:12px;overflow:hidden;font-size:18px;background:#fff;margin-top:6px}
+table.lg th{background:#e6f0fa;text-align:left;padding:4px 12px;font-weight:800}
+table.lg td{padding:3px 12px;border-top:1.5px solid #dce6f3;white-space:nowrap}
+table.lg td:first-child{font-family:ui-monospace,Consolas,monospace;border-right:1.5px solid #dce6f3}
+.kb{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:19px;background:#1d2346;color:#fff;border-radius:9px;padding:3px 10px;box-shadow:0 3px 0 #0d1230;margin:2px 0 6px}
+.tile span.kb{display:inline-block;color:#fff;font-size:19px;margin:2px 0 6px;line-height:1.3}
+.menu b{display:inline!important;font-size:inherit!important;margin:0!important}
+.menu{font-size:17px;background:#fff;border:1.5px solid #f1d6b6;border-radius:10px;padding:4px 10px;margin-top:6px;line-height:1.35}
+/* ===== системы счисления ===== */
+.trick{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.tc{background:#fff;border:3px solid #f1d6b6;border-radius:20px;padding:10px 10px 12px;font-family:inherit;text-align:center;transition:.2s}
+.tc .stars{color:#f2b01e;font-size:16px;letter-spacing:1px;min-height:22px;line-height:1.1}
+.tc .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 4px;margin-top:6px;font-weight:800;font-size:19px;color:#1d2346}
+.tc .lbl{font-size:14px;color:#8a6a4a;font-weight:800;margin-top:6px}
+.tc.sel{border-color:#f58a27;background:#fff3e6;box-shadow:0 0 0 4px #fce3c6}
+.btn-o.ghost{background:#fff;color:#8a6a4a;border:2px solid #f1d6b6}
+.trickout{font-size:26px;font-weight:800;color:#8a6a4a}
+.trickout b{font-family:"PT Serif",Georgia,serif;font-size:46px;color:#e8741a;vertical-align:-6px;margin-left:8px}
+.sym{font-size:36px;font-weight:800;line-height:1.1;font-family:"PT Serif",Georgia,serif;color:#1d2346;margin:4px 0}
+.sym u{text-decoration:none;color:#e8741a;border-bottom:4px solid #f58a27}
+.roman{display:flex;gap:6px;flex-wrap:wrap}
+.roman div{background:#fff;border:2px solid #f1d6b6;border-radius:12px;padding:4px 10px;text-align:center;font-size:15px;color:#8a6a4a;min-width:56px}
+.roman b{display:block;font-family:"PT Serif",Georgia,serif;font-size:28px;color:#1d2346}
+table.bt{border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;background:#fffaf3;border:2px solid #f6d3b2;width:100%}
+table.bt th{background:#f9c393;color:#4a2e14;padding:6px 12px;text-align:left;font-weight:800;font-size:18px}
+table.bt td{padding:6px 12px;border-top:1.5px solid #f6d3b2;font-size:20px}
+.hx{color:#c94a3a}
+table.bt.nw td{font-size:18px;white-space:nowrap}
+table.bt th.mono{font-family:ui-monospace,Consolas,monospace;white-space:pre}
+.hexrow{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.hexrow span{background:#fde0db;color:#b23c2c;border-radius:10px;padding:3px 10px;font-weight:800;font-size:18px;font-family:ui-monospace,Consolas,monospace}
+.swatch{width:130px;height:90px;border-radius:18px;border:3px solid #fff;box-shadow:0 0 0 2px #f1d6b6;flex:none}
+.hexin,.numin{font-family:ui-monospace,Consolas,monospace;font-size:26px;font-weight:800;width:170px;border:2.5px solid #f1d6b6;border-radius:12px;padding:4px 10px;text-transform:uppercase;background:#fff}
+.hexin:focus,.numin:focus,.basein:focus{outline:none;border-color:#f58a27}
+.basein{font-size:22px;font-weight:800;border:2.5px solid #f1d6b6;border-radius:12px;padding:4px 8px;background:#fff;font-family:inherit}
+.digits{display:flex;gap:10px;align-items:flex-start}
+.digits .dg{display:flex;flex-direction:column;align-items:center;min-width:64px}
+.digits .ix{font-size:15px;color:#8a6a4a;font-weight:800}
+.digits .bx{width:58px;height:58px;border-radius:12px;background:#eaf6e3;border:2.5px solid #9fd18c;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;font-family:ui-monospace,Consolas,monospace;margin:2px 0}
+.digits .ar{font-size:14px;color:#8a6a4a;line-height:1}
+.digits .pw{font-size:17px;font-weight:800;color:#1d2346}
+.digits .lb{font-size:15px;color:#6b5a4a}
+.digits .bs{align-self:center;font-size:18px;color:#8a6a4a;font-weight:800;margin-left:-4px}
+.digits.big .dg{min-width:110px}
+.digits.big .bx{width:80px;height:80px;font-size:46px}
+.digits.big .pw{font-size:21px}.digits.big .ix{font-size:18px}
+.formula{font-size:28px;font-weight:700;background:#fff;border:2px solid #f1d6b6;border-radius:16px;padding:10px 18px}
+.formula.sm{font-size:22px;padding:8px 14px;flex:1}
+.exrow{display:flex;align-items:center;gap:18px;padding:10px 16px!important}
+.fingers{display:flex;gap:12px;justify-content:center}
+.fingers div{background:#fff;border:3px solid #f6c597;border-radius:40px 40px 16px 16px;width:120px;padding:16px 6px 10px;text-align:center}
+.fingers b{display:block;font-size:34px;color:#e8741a;font-family:"PT Serif",Georgia,serif}
+.fingers span{font-size:16px;color:#6b5a4a}
+.calcerr{color:#b23c2c;font-weight:800;font-size:20px}
+.calcres{font-size:22px;font-weight:700;margin-top:10px;line-height:1.5}
+.calcres b.r{font-size:30px;color:#2f7d32}
+#bar{position:absolute;left:0;right:0;bottom:0;height:46px;z-index:20;display:flex;align-items:center;gap:6px;padding:0 14px;background:rgba(255,250,243,.94);border-top:1px solid #f1d6b6}
+#bar .st{flex:1;height:28px;border-radius:14px;background:#f6e2c9;font-size:12.5px;display:flex;align-items:center;justify-content:center;color:#8a6a4a;cursor:pointer;white-space:nowrap;overflow:hidden;padding:0 6px}
+#bar .st.done{background:#f9c393;color:#5a3a1a}
+#bar .st.cur{background:#f58a27;color:#fff;font-weight:800}
+#bar .nb{min-width:36px;height:30px;border-radius:10px;border:none;background:#1d2346;color:#fff;font-size:16px;padding:0 8px}
+#bar .cnt{font-size:13px;color:#8a6a4a;width:46px;text-align:center}
+#notes{position:absolute;left:14px;right:14px;bottom:54px;z-index:21;max-height:330px;overflow:auto;background:#1d2346;color:#fff;border-radius:16px;padding:14px 20px;font-size:18px;line-height:1.4;display:none}
+#notes b{color:#f9b26f}
+#notes.on{display:block}
+#notes p{margin:0 0 8px}#notes .clk{display:inline-block;background:#f58a27;color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:1px 8px;margin-right:4px}#notes .dir{color:#9fb0d8}
+ .bankgame{background:#fffaf3;border:2px solid #f1d6b6;border-radius:24px;padding:18px;margin-top:12px}.bankhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:21px}.banknotes{display:flex;justify-content:center;gap:12px;margin:16px 0}.banknotes>div{text-align:center;flex:1;max-width:150px}.count{font-size:30px;font-weight:800;border:2px solid #f1c597;background:white;border-radius:12px;width:62px;height:48px;margin-bottom:8px}.bill{border:3px double #8778a3;border-radius:9px;padding:7px 3px;box-shadow:inset 0 0 0 4px #ffffff65;display:grid;min-width:55px}.bill b{font-size:30px}.bill small{font-size:10px;letter-spacing:1px}.bankfeedback{min-height:30px;font-weight:800;color:#2f7d32}.bankgame .btn-o{font-size:16px;padding:8px 12px}.scratch{width:100%;height:160px;border:1px dashed #d0a47b;background:#fff;border-radius:12px;font:inherit;padding:12px;margin:12px 0} </style>
+</head>
+<body>
+<div id="viewport"><div id="deck">
+
+<section class="slide" data-stage="1" data-note="Приветствие, дуа, проверяем связь."><div class="stagetag"><b>Этап 1</b> · Оргмомент · 1 мин</div>
+<div class="inner">
+  <div style="margin-top:56px;width:600px">
+    <p class="muted" style="font-size:24px">Информатика · 10 класс</p>
+    <h1 style="margin-top:8px">Перевод чисел<br>между системами<br>счисления</h1>
+    <p class="muted" style="margin-top:22px;font-size:22px">🔢 Урок 1 · Целые неотрицательные числа</p>
+  </div>
+</div>
+<div style="position:absolute;right:70px;top:120px;width:500px;background:#ffd23f;border-radius:60px;padding:30px 34px;text-align:center;box-shadow:0 0 0 14px #ffe07a;z-index:2">
+  <p style="font-size:26px">Ассаляму аляйкум, ребята!</p>
+  <p style="font-size:40px;margin:6px 0;font-family:'Amiri','Noto Naskh Arabic','DejaVu Sans',serif" dir="rtl">رَبِّ زِدْنِي عِلْمًا</p>
+  <p style="font-size:26px">«Рабби зидни ‘ильман»</p>
+  <p style="font-size:22px;margin-top:6px">Смысл: «Господи! Приумножь мои знания!»<br><span style="font-size:19px">(смысл 114 аята суры «Та-Ха»)</span></p>
+</div>
+</section>
+<section class="slide" data-stage="2"><div class="stagetag">Этап 2 · Актуализация · 4 мин</div><div class="inner"><h2>Устная разминка</h2><div class="g2"><div class="card" style="min-height:145px"><p>Какие цифры допустимы в двоичной системе?</p><p style="margin-top:16px"><span class="ans"><span>0 и 1</span></span></p></div><div class="card" style="min-height:145px"><p>Какая запись невозможна: 17₈ или 18₈?</p><p style="margin-top:16px"><span class="ans"><span>18₈</span></span></p></div><div class="card" style="min-height:145px"><p>Чему равны A и F?</p><p style="margin-top:16px"><span class="ans"><span>10 и 15</span></span></p></div><div class="card" style="min-height:145px"><p>Наименьшее основание для 305ₓ?</p><p style="margin-top:16px"><span class="ans"><span>6</span></span></p></div></div></div></section>
+<section class="slide" data-stage="2"><div class="stagetag">Этап 2 · Актуализация · 4 мин</div><div class="inner"><h2>Вспомним степени и разряды</h2><div class="g2"><div class="card" style="min-height:145px"><p>2⁰, 2¹, 2², 2³, 2⁴</p><p style="margin-top:16px"><span class="ans"><span>1, 2, 4, 8, 16</span></span></p></div><div class="card" style="min-height:145px"><p>8⁰, 8¹, 8²</p><p style="margin-top:16px"><span class="ans"><span>1, 8, 64</span></span></p></div><div class="card" style="min-height:145px"><p>101₂ = ?₁₀</p><p style="margin-top:16px"><span class="ans"><span>4 + 1 = 5</span></span></p></div><div class="card" style="min-height:145px"><p>2B₁₆ = ?₁₀</p><p style="margin-top:16px"><span class="ans"><span>32 + 11 = 43</span></span></p></div></div></div></section>
+<section class="slide" data-stage="3"><div class="stagetag">Этап 3 · Тема и цель · 1 мин</div><div class="inner"><h2>Одно число — разные записи</h2><div class="row"><div class="col card"><h3>Из прошлого урока</h3><div class="sym">1010₂ = 10₁₀</div><p>Мы умеем читать число по разрядам.</p></div><div class="col card blue"><h3>Сегодня</h3><div class="sym">10₁₀ = ?₂</div><p>Как выполнить обратное действие?</p></div></div><div class="rule step" style="margin-top:25px">Цель: научиться переводить целые числа в обе стороны и между разными основаниями.</div></div></section>
+<section class="slide" data-stage="4"><div class="stagetag">Этап 4 · Открытие нового знания</div><div class="inner"><h2>Денежный перевод</h2><p class="lead">Представим два королевства. Деньги имеют одинаковую стоимость, но записывают суммы по-разному.</p><div class="row" style="align-items:center;margin:28px 0"><div class="col card blue" style="text-align:center"><h3>Десятичное королевство</h3><div style="font-size:76px">🏛</div><p>Цифры 0–9</p><div class="sym">28 ₽</div></div><div style="font-size:60px">→</div><div class="col card green" style="text-align:center"><h3>Двоичное королевство</h3><div style="font-size:76px">🏛</div><p>Цифры 0 и 1</p><div class="sym">? ₽</div></div></div><div class="rule">Как записать сумму перевода, чтобы получатель получил ровно 28 рублей?</div></div></section>
+<section class="slide" data-stage="4"><div class="stagetag">Этап 4 · Открытие нового знания</div><div class="inner"><h2>Десятичный банк</h2><p>Купюры: 100, 10, 1. Банк выдаёт минимально возможное число купюр.</p><div class="formula" style="margin:12px 0">134 = 1 · 100 + 3 · 10 + 4 · 1</div><div class="bankgame" data-n="28" data-b="10"><div class="bankhead"><b>🏛 Банк · основание 10</b><span>Получено: 28 руб.</span></div><div class="banknotes"><div><button class="count" type="button" data-w="100">0</button><div class="bill" style="background:#dcd5ff"><small>БАНК</small><b>100</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="10">0</button><div class="bill" style="background:#f9c8d6"><small>БАНК</small><b>10</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="1">0</button><div class="bill" style="background:#c5edcd"><small>БАНК</small><b>1</b><small>РУБЛЕЙ</small></div></div></div><div class="bankhead"><span class="banktotal">Выдано: 0 руб.</span><button class="btn-o bankcheck">Проверить</button><button class="btn-o ghost bankreset">Сброс</button></div><p class="bankfeedback" aria-live="polite"></p></div><p class="muted" style="font-size:18px">Нажимайте на число над купюрой, чтобы менять её количество.</p></div></section>
+<section class="slide" data-stage="4"><div class="stagetag">Этап 4 · Открытие нового знания</div><div class="inner"><h2>Двоичный банк</h2><p>Номиналы — степени двойки. Две одинаковые купюры заменяем одной следующего номинала.</p><div class="formula" style="margin:12px 0">13 = 8 + 4 + 1 = 1101₂</div><div class="bankgame" data-n="28" data-b="2"><div class="bankhead"><b>🏛 Банк · основание 2</b><span>Получено: 28 руб.</span></div><div class="banknotes"><div><button class="count" type="button" data-w="16">0</button><div class="bill" style="background:#dcd5ff"><small>БАНК</small><b>16</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="8">0</button><div class="bill" style="background:#f9c8d6"><small>БАНК</small><b>8</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="4">0</button><div class="bill" style="background:#c5edcd"><small>БАНК</small><b>4</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="2">0</button><div class="bill" style="background:#ffecaa"><small>БАНК</small><b>2</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="1">0</button><div class="bill" style="background:#dfd0fa"><small>БАНК</small><b>1</b><small>РУБЛЕЙ</small></div></div></div><div class="bankhead"><span class="banktotal">Выдано: 0 руб.</span><button class="btn-o bankcheck">Проверить</button><button class="btn-o ghost bankreset">Сброс</button></div><p class="bankfeedback" aria-live="polite"></p></div></div></section>
+<section class="slide" data-stage="4"><div class="stagetag">Этап 4 · Открытие нового знания</div><div class="inner"><h2>Проверим другие переводы</h2><div class="row"><div class="col"><div class="bankgame" data-n="13" data-b="2"><div class="bankhead"><b>🏛 Банк · основание 2</b><span>Получено: 13 руб.</span></div><div class="banknotes"><div><button class="count" type="button" data-w="16">0</button><div class="bill" style="background:#dcd5ff"><small>БАНК</small><b>16</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="8">0</button><div class="bill" style="background:#f9c8d6"><small>БАНК</small><b>8</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="4">0</button><div class="bill" style="background:#c5edcd"><small>БАНК</small><b>4</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="2">0</button><div class="bill" style="background:#ffecaa"><small>БАНК</small><b>2</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="1">0</button><div class="bill" style="background:#dfd0fa"><small>БАНК</small><b>1</b><small>РУБЛЕЙ</small></div></div></div><div class="bankhead"><span class="banktotal">Выдано: 0 руб.</span><button class="btn-o bankcheck">Проверить</button><button class="btn-o ghost bankreset">Сброс</button></div><p class="bankfeedback" aria-live="polite"></p></div></div><div class="col"><div class="bankgame" data-n="26" data-b="2"><div class="bankhead"><b>🏛 Банк · основание 2</b><span>Получено: 26 руб.</span></div><div class="banknotes"><div><button class="count" type="button" data-w="16">0</button><div class="bill" style="background:#dcd5ff"><small>БАНК</small><b>16</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="8">0</button><div class="bill" style="background:#f9c8d6"><small>БАНК</small><b>8</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="4">0</button><div class="bill" style="background:#c5edcd"><small>БАНК</small><b>4</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="2">0</button><div class="bill" style="background:#ffecaa"><small>БАНК</small><b>2</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="1">0</button><div class="bill" style="background:#dfd0fa"><small>БАНК</small><b>1</b><small>РУБЛЕЙ</small></div></div></div><div class="bankhead"><span class="banktotal">Выдано: 0 руб.</span><button class="btn-o bankcheck">Проверить</button><button class="btn-o ghost bankreset">Сброс</button></div><p class="bankfeedback" aria-live="polite"></p></div></div></div><div class="rule step" style="margin-top:20px">Количество купюр каждого номинала — цифра соответствующего разряда.</div></div></section>
+<section class="slide" data-stage="4"><div class="stagetag">Этап 4 · Открытие нового знания</div><div class="inner"><h2>Троичное королевство</h2><p>Теперь три одинаковые купюры можно заменить одной следующего номинала.</p><div class="bankgame" data-n="38" data-b="3"><div class="bankhead"><b>🏛 Банк · основание 3</b><span>Получено: 38 руб.</span></div><div class="banknotes"><div><button class="count" type="button" data-w="81">0</button><div class="bill" style="background:#dcd5ff"><small>БАНК</small><b>81</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="27">0</button><div class="bill" style="background:#f9c8d6"><small>БАНК</small><b>27</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="9">0</button><div class="bill" style="background:#c5edcd"><small>БАНК</small><b>9</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="3">0</button><div class="bill" style="background:#ffecaa"><small>БАНК</small><b>3</b><small>РУБЛЕЙ</small></div></div><div><button class="count" type="button" data-w="1">0</button><div class="bill" style="background:#dfd0fa"><small>БАНК</small><b>1</b><small>РУБЛЕЙ</small></div></div></div><div class="bankhead"><span class="banktotal">Выдано: 0 руб.</span><button class="btn-o bankcheck">Проверить</button><button class="btn-o ghost bankreset">Сброс</button></div><p class="bankfeedback" aria-live="polite"></p></div><div class="rule step" style="margin-top:12px">38 = 27 + 9 + 2 = 1102₃. Для больших чисел нужен универсальный алгоритм.</div></div></section>
+<section class="slide" data-stage="4"><div class="stagetag">Этап 4 · Новое знание · 16 мин</div><div class="inner"><h2>Из любой системы в десятичную</h2><div class="digits big" data-n="1101" data-b="2"></div><div class="formula step" style="margin-top:24px">1101₂ = 1·2³ + 1·2² + 0·2¹ + 1·2⁰</div><div class="formula step" style="margin-top:16px">= 8 + 4 + 0 + 1 = <b>13₁₀</b></div><div class="rule step" style="margin-top:20px">Номер разряда считаем справа налево с нуля.</div></div></section>
+<section class="slide" data-stage="4"><div class="stagetag">Этап 4 · Новое знание · 16 мин</div><div class="inner"><h2>Из десятичной в двоичную</h2><div class="row"><div class="col card"><h3>Переведём 13₁₀ в двоичную</h3><table class="bt"><tr><th>Деление</th><th>Частное</th><th>Остаток ↑</th></tr><tr class="step"><td>13 : 2</td><td>6</td><td style="color:#c94a3a;font-weight:800">1</td></tr><tr class="step"><td>6 : 2</td><td>3</td><td style="color:#c94a3a;font-weight:800">0</td></tr><tr class="step"><td>3 : 2</td><td>1</td><td style="color:#c94a3a;font-weight:800">1</td></tr><tr class="step"><td>1 : 2</td><td>0</td><td style="color:#c94a3a;font-weight:800">1</td></tr></table><div class="formula step" style="margin-top:12px">13₁₀ = 1101₂</div></div><div class="col card blue"><h3>Алгоритм</h3><p>1. Делим на основание новой системы.</p><p>2. Записываем остаток.</p><p>3. Делим частное, пока оно не станет 0.</p><p>4. Читаем остатки снизу вверх.</p><div class="rule step" style="margin-top:12px">Число 0 записывается как 0 в любой системе.</div></div></div></div></section>
+<section class="slide" data-stage="4"><div class="stagetag">Этап 4 · Новое знание · 16 мин</div><div class="inner"><h2>Тот же алгоритм для оснований 8 и 16</h2><div class="row"><div class="col card"><h3>45₁₀ → ?₈</h3><p class="step">45 : 8 = 5 (ост. 5)</p><p class="step">5 : 8 = 0 (ост. 5)</p><div class="formula step">55₈</div></div><div class="col card blue"><h3>46₁₀ → ?₁₆</h3><p class="step">46 : 16 = 2 (ост. 14)</p><p class="step">2 : 16 = 0 (ост. 2)</p><div class="formula step">2E₁₆</div></div></div><div class="hexrow" style="margin-top:24px"><span>A=10</span><span>B=11</span><span>C=12</span><span>D=13</span><span>E=14</span><span>F=15</span></div><div class="rule step" style="margin-top:20px">Остаток 14 записываем одной цифрой E, а не двумя цифрами 14.</div></div></section>
+<section class="slide" data-stage="4"><div class="stagetag">Этап 4 · Новое знание · 16 мин</div><div class="inner"><h2>Маршрут перевода</h2><div class="row" style="align-items:center;margin-top:55px"><div class="col card blue" style="text-align:center"><h3>Любое основание p</h3><div class="sym">1011₂</div></div><div style="font-size:48px">→</div><div class="col card soft" style="text-align:center"><h3>Десятичная</h3><div class="sym">11₁₀</div></div><div style="font-size:48px">→</div><div class="col card green" style="text-align:center"><h3>Основание q</h3><div class="sym">13₈</div></div></div><div class="row" style="margin-top:30px"><div class="col rule step">В десятичную: развёрнутая форма</div><div class="col rule step">Из десятичной: деление с остатком</div></div></div></section>
+<section class="slide" data-stage="5"><div class="stagetag">Этап 5 · Физминутка · 2 мин</div><div class="inner"><h2>Физминутка · двоичный код</h2><p class="lead">Встаньте. Если цифра 1 — поднимите руки, если 0 — опустите.</p><div class="g3"><div class="card" style="text-align:center"><div class="sym">101₂</div><p><span class="ans"><span>5</span></span></p></div><div class="card" style="text-align:center"><div class="sym">110₂</div><p><span class="ans"><span>6</span></span></p></div><div class="card" style="text-align:center"><div class="sym">111₂</div><p><span class="ans"><span>7</span></span></p></div></div><p style="margin-top:25px">Прочитайте код слева направо, затем назовите число в десятичной системе.</p></div></section>
+<section class="slide" data-stage="6"><div class="stagetag">Этап 6 · Закрепление · 12 мин</div><div class="inner"><h2>Решаем вместе · из десятичной</h2><div class="g2"><div class="card" style="min-height:205px"><p><b>19₁₀ → ?₂</b></p><div style="height:105px;border-bottom:1px dashed #d9b48e" contenteditable="true" aria-label="Поле решения"></div><p><span class="ans"><span>10011₂</span></span></p></div><div class="card" style="min-height:205px"><p><b>26₁₀ → ?₂</b></p><div style="height:105px;border-bottom:1px dashed #d9b48e" contenteditable="true" aria-label="Поле решения"></div><p><span class="ans"><span>11010₂</span></span></p></div><div class="card" style="min-height:205px"><p><b>35₁₀ → ?₈</b></p><div style="height:105px;border-bottom:1px dashed #d9b48e" contenteditable="true" aria-label="Поле решения"></div><p><span class="ans"><span>43₈</span></span></p></div><div class="card" style="min-height:205px"><p><b>59₁₀ → ?₁₆</b></p><div style="height:105px;border-bottom:1px dashed #d9b48e" contenteditable="true" aria-label="Поле решения"></div><p><span class="ans"><span>3B₁₆</span></span></p></div></div></div></section>
+<section class="slide" data-stage="6"><div class="stagetag">Этап 6 · Закрепление · 12 мин</div><div class="inner"><h2>Перевод через десятичную систему</h2><div class="formula">10101₂ → ?₈</div><div class="card step" style="margin-top:18px"><h3>Шаг 1. В десятичную</h3><p>16 + 4 + 1 = 21₁₀</p></div><div class="card step" style="margin-top:12px"><h3>Шаг 2. В восьмеричную</h3><p>21 : 8 = 2 (ост. 5); 2 : 8 = 0 (ост. 2)</p><p><b>25₈</b></p></div><div class="rule" style="margin-top:15px">Попробуйте сами: 1C₁₆ → ?₂ &nbsp; <span class="ans"><span>11100₂</span></span></div></div></section>
+<section class="slide" data-stage="6"><div class="stagetag">Этап 6 · Закрепление</div><div class="inner"><h2>Какие нули считаем?</h2><p class="lead">Нули перед первой единицей не меняют значение числа.</p><div style="font-size:66px;text-align:center;margin:45px 0"><span style="color:#c94a3a;background:#fde0db;border-radius:12px">000</span><span style="color:#2f7d32;background:#eaf6e3;border-radius:12px">11000</span><sub>2</sub> = 24<sub>10</sub></div><div class="row"><div class="col card"><h3>Ведущие нули</h3><p>Три нуля слева — не учитываем.</p></div><div class="col card"><h3>Значащая запись</h3><p>11000₂ — здесь три нуля.</p></div></div></div></section>
+<section class="slide" data-stage="6"><div class="stagetag">Этап 6 · Закрепление · 12 мин</div><div class="inner"><h2>Первые шаги к ЕГЭ · задание 14</h2><div class="row"><div class="col card"><h3>Сколько единиц?</h3><p>Сколько единиц в двоичной записи числа 29?</p><div class="step formula" style="margin-top:16px">29₁₀ = 11101₂</div><p style="margin-top:15px">Ответ: <span class="ans"><span>4</span></span></p></div><div class="col card blue"><h3>Сколько нулей?</h3><p>Сколько нулей в двоичной записи числа 18 не считая нулей перед первой единицей?</p><div class="step formula" style="margin-top:16px">18₁₀ = 10010₂</div><p style="margin-top:15px">Ответ: <span class="ans"><span>3</span></span></p></div></div><div class="rule step" style="margin-top:22px">В ЕГЭ числа часто заданы выражениями. Сегодня тренируем базовый навык на небольших числах.</div></div></section>
+<section class="slide" data-stage="6"><div class="stagetag">Этап 6 · Закрепление</div><div class="inner"><h2>Мини-ЕГЭ · Найди основание</h2><div class="row"><div class="col card"><h3>Разбираем вместе</h3><div class="sym">23ₓ = 17₁₀</div><div class="formula step">2x + 3 = 17</div><div class="formula step">x = 7</div><p class="step">Проверка: 2 и 3 меньше 7.</p></div><div class="col card"><h3>Попробуйте сами</h3><div class="sym">42ₓ = 26₁₀</div><textarea class="scratch" placeholder="Ход решения"></textarea><span class="ans"><span>x = 6</span></span></div></div></div></section>
+<section class="slide" data-stage="6"><div class="stagetag">Этап 6 · Закрепление</div><div class="inner"><h2>Мини-ЕГЭ · Сколько единиц?</h2><div class="card"><p>2⁵ + 2² + 1</p><div class="digits big" data-n="100101" data-b="2"></div><p class="step">Три разные степени двойки → три единицы.</p></div><div class="g2" style="margin-top:16px"><div class="card"><h3>2⁷ + 2³ + 2¹</h3><span class="ans"><span>3 единицы</span></span></div><div class="card"><h3>4³ + 8 + 1</h3><span class="ans"><span>2⁶ + 2³ + 2⁰ → 3 единицы</span></span></div></div></div></section>
+<section class="slide" data-stage="6"><div class="stagetag">Этап 6 · Закрепление</div><div class="inner"><h2>Мини-ЕГЭ · От степеней к двоичной записи</h2><p>Сколько нулей в двоичной записи числа?</p><div class="sym">2⁵ + 1 = 2⁵ + 2⁰</div><p>Какие купюры выдаст двоичный банк?</p><div style="display:flex;justify-content:center;gap:15px;margin:18px 0"><div style="width:140px;text-align:center"><p>2<sup>5</sup></p><div style="background:#d9d4fa;border:3px double #887ba4;border-radius:12px;padding:12px;font-size:30px;font-weight:800">32 ₽</div><div class="step" style="font-size:38px;font-weight:800;color:#2f7d32">1</div></div><div style="width:140px;text-align:center"><p>2<sup>4</sup></p><div style="background:#f8c5d5;border:3px double #887ba4;border-radius:12px;padding:12px;font-size:30px;font-weight:800">16 ₽</div><div class="step" style="font-size:38px;font-weight:800;color:#8a6a4a">0</div></div><div style="width:140px;text-align:center"><p>2<sup>3</sup></p><div style="background:#cde9c1;border:3px double #887ba4;border-radius:12px;padding:12px;font-size:30px;font-weight:800">8 ₽</div><div class="step" style="font-size:38px;font-weight:800;color:#8a6a4a">0</div></div><div style="width:140px;text-align:center"><p>2<sup>2</sup></p><div style="background:#ffe5a0;border:3px double #887ba4;border-radius:12px;padding:12px;font-size:30px;font-weight:800">4 ₽</div><div class="step" style="font-size:38px;font-weight:800;color:#8a6a4a">0</div></div><div style="width:140px;text-align:center"><p>2<sup>1</sup></p><div style="background:#ddc9f5;border:3px double #887ba4;border-radius:12px;padding:12px;font-size:30px;font-weight:800">2 ₽</div><div class="step" style="font-size:38px;font-weight:800;color:#8a6a4a">0</div></div><div style="width:140px;text-align:center"><p>2<sup>0</sup></p><div style="background:#c3dbf8;border:3px double #887ba4;border-radius:12px;padding:12px;font-size:30px;font-weight:800">1 ₽</div><div class="step" style="font-size:38px;font-weight:800;color:#2f7d32">1</div></div></div><div class="formula step" style="text-align:center">33₁₀ = 100001₂ &nbsp; → &nbsp; 4 нуля</div><div class="rule step" style="margin-top:12px">Единицы стоят в разрядах 5 и 0. Между ними — четыре нуля.</div></div></section><section class="slide" data-stage="6"><div class="stagetag">Этап 6 · Закрепление</div><div class="inner"><h2>Исследуем: на единицу меньше степени двойки</h2><p>Вычислите в десятичной системе. Затем подберите двоичные купюры.</p><div class="row" style="margin-top:18px"><div class="col"><table class="bt"><tr><th>Выражение</th><th>Значение</th><th>Двоичная запись</th></tr><tr><td>2<sup>2</sup> − 1</td><td>3</td><td><span class="ans"><span>11₂</span></span></td></tr><tr><td>2<sup>3</sup> − 1</td><td>7</td><td><span class="ans"><span>111₂</span></span></td></tr><tr><td>2<sup>4</sup> − 1</td><td>15</td><td><span class="ans"><span>1111₂</span></span></td></tr><tr><td>2<sup>5</sup> − 1</td><td>31</td><td><span class="ans"><span>11111₂</span></span></td></tr></table></div><div class="col card"><h3>Почему 31 — это пять единиц?</h3><p>Купюра 32 слишком большая. Какие купюры возьмём?</p><div class="step" style="display:flex;gap:6px;margin:16px 0"><div style="flex:1;background:#d9d4fa;border:2px solid #b5a28c;border-radius:8px;text-align:center;padding:10px 0;font-size:24px;font-weight:800">16</div><div style="flex:1;background:#f8c5d5;border:2px solid #b5a28c;border-radius:8px;text-align:center;padding:10px 0;font-size:24px;font-weight:800">8</div><div style="flex:1;background:#cde9c1;border:2px solid #b5a28c;border-radius:8px;text-align:center;padding:10px 0;font-size:24px;font-weight:800">4</div><div style="flex:1;background:#ffe5a0;border:2px solid #b5a28c;border-radius:8px;text-align:center;padding:10px 0;font-size:24px;font-weight:800">2</div><div style="flex:1;background:#ddc9f5;border:2px solid #b5a28c;border-radius:8px;text-align:center;padding:10px 0;font-size:24px;font-weight:800">1</div></div><p class="step">31 = 16 + 8 + 4 + 2 + 1</p><p class="step">31₁₀ = <b>11111₂</b></p></div></div><div class="rule step" style="margin-top:18px">Какую закономерность заметили? В записи 2ⁿ − 1 ровно n единиц.</div></div></section><section class="slide" data-stage="6"><div class="stagetag">Этап 6 · Закрепление</div><div class="inner"><h2>Мини-ЕГЭ · Закономерности</h2><div class="g3"><div class="card"><div class="sym">2ⁿ</div><p class="step">1 единица и n нулей</p></div><div class="card"><div class="sym">2ⁿ + 1</div><p class="step">2 единицы и n − 1 нулей</p></div><div class="card"><div class="sym">2ⁿ − 1</div><p class="step">n единиц</p></div></div><p class="muted" style="margin:12px 0">Для целых n ≥ 1. Не учитываем нули перед первой единицей.</p><div class="g2"><div class="card"><h3>2⁷ + 1</h3><p>Сколько нулей? <span class="ans"><span>6</span></span></p></div><div class="card"><h3>2⁹ − 1</h3><p>Сколько единиц? <span class="ans"><span>9</span></span></p></div><div class="card"><h3>2¹²</h3><p>Сколько цифр? <span class="ans"><span>13</span></span></p></div><div class="card"><h3>2⁸ + 2³ + 1</h3><p>Сколько единиц? <span class="ans"><span>3</span></span></p></div></div></div></section>
+<section class="slide" data-stage="7"><div class="stagetag">Этап 7 · Тетрадь · 6 мин</div><div class="inner"><h2>Самостоятельная работа</h2><div class="g3"><div class="card"><h3>Уровень 1</h3><p>Повторение и перевод в десятичную</p></div><div class="card blue"><h3>Уровень 2</h3><p>Деление с остатком</p></div><div class="card green"><h3>Уровень 3</h3><p>Мини-ЕГЭ и перевод через 10</p></div></div><p style="margin-top:25px">Решайте в тетради, вводите ответы на сайте. Результат отправьте в чат урока.</p><a class="btn-o" style="margin-top:20px" href="workbook.html" target="_blank">Открыть рабочую тетрадь →</a></div></section>
+<section class="slide" data-stage="8"><div class="stagetag">Этап 8 · Мини-ЕГЭ · Самостоятельно</div><div class="inner"><h2>Ты уже можешь решить задание ЕГЭ!</h2><p class="muted">Банк ФИПИ · BA0D12 · 2 минуты</p><div class="card" style="margin-top:18px"><p style="font-size:30px;font-weight:800">Сколько единиц в двоичной записи числа 197?</p><p style="margin-top:12px">Реши в тетради любым изученным способом. Ответ отправь в чат.</p></div><div class="card" style="margin-top:16px;min-height:180px;background:#fff" contenteditable="true" spellcheck="false" aria-label="Поле для решения"></div><div class="formula step" style="margin-top:14px">197 = 128 + 64 + 4 + 1 → 11000101₂</div><div class="rule step" style="margin-top:10px">Ответ: <b>4</b> единицы.</div><p style="font-size:15px;margin-top:8px"><a href="https://reshai.online/ege/subjects/informatics/tasks/BA0D12" target="_blank" rel="noopener">Источник: публикация задания банка ФИПИ</a></p></div></section>
+<section class="slide" data-stage="8"><div class="stagetag">Этап 8 · Взгляд вперёд</div><div class="inner"><h2>А вот что было на ЕГЭ-2026</h2><p class="muted">Открытый вариант · задание № 14</p><div class="card" style="margin-top:18px;padding:24px"><p>Нужно подсчитать цифры с чётным числовым значением в записи следующего числа по основанию 36:</p><div class="formula" style="margin-top:20px;text-align:center;font-size:30px">5 · 1296<sup>2021</sup> − 4 · 216<sup>2022</sup> + 3 · 36<sup>2023</sup> − 2 · 6<sup>2024</sup> − 2025</div></div><div class="row" style="margin-top:20px"><div class="col card blue"><h3>Что уже умеем?</h3><p>Переводить числа, определять разряды и считать нужные цифры.</p></div><div class="col card soft"><h3>Что ещё предстоит?</h3><p>Работать с большими степенями и преобразовывать сложные выражения.</p></div></div><div class="rule" style="margin-top:18px">Сегодня решать не нужно. Каждый простой пример — шаг к таким задачам!</div><p style="font-size:15px;margin-top:10px"><a href="https://pro-schools.ru/ege/informatika/varianty-2026/" target="_blank" rel="noopener">Источник: опубликованный открытый вариант 2026 года (условие переформулировано)</a></p></div></section>
+<section class="slide" data-stage="8"><div class="stagetag">Этап 8 · Итог · 2 мин</div><div class="inner"><h2>Что мы сегодня освоили?</h2><div class="g2"><div class="card" style="min-height:145px"><p>В десятичную переводим с помощью…</p><p style="margin-top:16px"><span class="ans"><span>развёрнутой формы</span></span></p></div><div class="card" style="min-height:145px"><p>Из десятичной переводим с помощью…</p><p style="margin-top:16px"><span class="ans"><span>деления с остатком</span></span></p></div><div class="card" style="min-height:145px"><p>Остатки читаем…</p><p style="margin-top:16px"><span class="ans"><span>снизу вверх</span></span></p></div><div class="card" style="min-height:145px"><p>Как перевести из 8 в 16?</p><p style="margin-top:16px"><span class="ans"><span>через десятичную</span></span></p></div></div></div></section>
+<section class="slide" data-stage="9"><div class="stagetag">Этап 9 · Домашнее задание · 1 мин</div><div class="inner"><h2>Домашнее задание</h2><div class="row"><div class="col card"><h3>Закрепляем алгоритмы</h3><p>1. Перевод в десятичную.</p><p>2. Деление с остатком.</p><p>3. Мини-ЕГЭ.</p><p style="margin-top:20px">Записывайте ход решения.</p><a class="btn-o" href="dz.png" target="_blank">Открыть карточку</a></div><img src="dz.png" style="height:510px;margin-top:-30px;border-radius:16px" alt="Домашнее задание"></div></div></section></div>
+<div id="notes"></div><div id="bar"></div>
+</div></div>
+
+<script type="application/json" id="speech">["Приветствие, дуа, проверка связи. Сегодня продолжаем системы счисления.", "Ответы в чат или устно. Открывать после ответа.", "Последние два примера можно проговорить по разрядам.", "Предложить восстановить двоичную запись числа 10. Подвести к необходимости общего алгоритма.", "<p>Предложите ученицам гипотезы. Стоимость не меняется, меняется только запись.</p>", "<p>Попросите подобрать 0 сотен, 2 десятка и 8 единиц. Почему десять одинаковых купюр можно заменить одной следующего номинала?</p>", "<p>Подберите купюры для 28. Получится 11100₂. Обсудите, почему в каждом разряде достаточно нуля или единицы.</p>", "<p>Ученицы называют количество купюр, учитель нажимает. Ответы: 1101₂ и 11010₂.</p>", "<p>Обсудите, почему допустимы 0, 1, 2. Подведите к делению с остатком.</p>", "Попросить назвать степени до открытия каждой строки.", "На каждом шаге спросить частное и остаток. Подчеркнуть обратный порядок.", "Сравнить алгоритмы. Проверить 2E через развёрнутую форму.", "Объяснить два направления. Прямые быстрые способы оставим на следующий урок.", "Проводим без спешки, затем садимся.", "Решить первые два вместе, остальные по ответам учениц. При нехватке времени оставить один пример каждого основания.", "Сначала дать предложить маршрут. Самостоятельный пример при наличии времени.", "<p>Поясните, что нули внутри и в конце записи учитываются.</p>", "Авторские упрощённые аналоги, не реальные варианты ЕГЭ. Решать делением.", "<p>Разверните запись с неизвестным основанием. Обязательно проверяйте допустимость цифр.</p>", "<p>Правило действует для суммы различных степеней двойки. Во втором примере приведите всё к основанию 2.</p>", "Запишите 2⁵ + 1 как 2⁵ + 2⁰. Спросите, какие купюры нужны. По клику откройте количества и итог. Двоичную арифметику не используем.", "Попросите вычислить значения в десятичной системе и подобрать купюры. Открывайте ответы по одному. Для 31 покажите сумму всех купюр меньше 32.", "Сначала ученицы формулируют правила сами. Откройте их по клику. Затем решите четыре коротких задания устно.", "9 минут. Первые два уровня обязательны, третий по возможности. Отправить результат в чат.", "Дайте две минуты на самостоятельное решение. Не открывайте ответ заранее. Затем покажите разложение и ответ двумя кликами.", "Покажите только условие. Не требуйте решения. Обратите внимание: 1296 = 36²; навыки работы с разрядами и степенями пригодятся позднее.", "Попросить каждую ученицу завершить одну фразу.", "Карточка рассчитана примерно на 15–20 минут."]</script>
+<script type="application/json" id="stages">[["Оргмомент", 1], ["Актуализация", 4], ["Тема и цель", 1], ["Новое знание", 16], ["Физминутка", 2], ["Закрепление", 12], ["Тетрадь", 6], ["Итог", 2], ["Домашнее задание", 1]]</script>
+<script>
+var $=function(s,el){return (el||document).querySelector(s);};
+var $$=function(s,el){return Array.prototype.slice.call((el||document).querySelectorAll(s));};
+
+$$(".tcard").forEach(function(b){b.onclick=function(){b.classList.add("open");};});
+
+/* ===== Навигация ===== */
+
+/* ===== Системы счисления ===== */
+var DIG="0123456789ABCDEF";
+function supN(n){return "<sup>"+n+"</sup>";}
+function renderDigits(el,n,b,labels){
+  n=String(n).toUpperCase();var L=labels?labels.split(","):null,h="";
+  for(var i=0;i<n.length;i++){var k=n.length-1-i;
+    h+='<div class="dg"><span class="ix">'+k+'</span><span class="bx">'+n[i]+'</span><span class="ar">↓</span><span class="pw">'+b+supN(k)+'</span>'+(L?'<span class="lb">'+L[i]+'</span>':'')+'</div>';}
+  h+='<span class="bs">'+b+'</span>';el.innerHTML=h;
+}
+$$(".digits[data-n]").forEach(function(el){renderDigits(el,el.dataset.n,el.dataset.b,el.dataset.labels);});
+/* фокус */
+(function(){
+  var box=$("#trick");if(!box)return;var h="";
+  for(var k=0;k<5;k++){var w=1<<k,nums=[];for(var x=1;x<=31;x++)if(x&w)nums.push(x);
+    h+='<button class="tc" type="button" data-w="'+w+'"><div class="stars">'+new Array(w+1).join("★")+'</div><div class="nums">'+nums.map(function(v){return "<span>"+v+"</span>";}).join("")+'</div><div class="lbl">карточка '+(k+1)+'</div></button>';}
+  box.innerHTML=h;var out=$("#trickOut");
+  $$(".tc",box).forEach(function(c){c.onclick=function(){c.classList.toggle("sel");out.innerHTML="Выбрано карточек: "+$$(".tc.sel",box).length;};});
+  $("#trickGo").onclick=function(){var s=0;$$(".tc.sel",box).forEach(function(c){s+=+c.dataset.w;});out.innerHTML=s?'Ваше число:<b>'+s+'</b>':"Выберите карточки";};
+  $("#trickReset").onclick=function(){$$(".tc",box).forEach(function(c){c.classList.remove("sel");});out.innerHTML="Выберите карточки";};
+})();
+/* цвет */
+(function(){
+  var inp=$("#hexin");if(!inp)return;
+  function upd(){var v=inp.value.toUpperCase().replace(/[^0-9A-F]/g,"").slice(0,6);if(inp.value!==v)inp.value=v;
+    var info=$("#hexinfo");
+    if(v.length!==6){info.textContent="нужно 6 знаков: 0–9 и A–F";return;}
+    $("#sw").style.background="#"+v;
+    var r=parseInt(v.slice(0,2),16),g=parseInt(v.slice(2,4),16),b=parseInt(v.slice(4,6),16);
+    info.innerHTML=v.slice(0,2)+" = <b>"+r+"</b> красного, "+v.slice(2,4)+" = <b>"+g+"</b> зелёного, "+v.slice(4,6)+" = <b>"+b+"</b> синего";}
+  inp.addEventListener("input",upd);upd();
+})();
+/* разворачиватель */
+(function(){
+  var n=$("#calcN"),b=$("#calcB"),out=$("#calcOut");if(!n)return;b.value="2";
+  function upd(){
+    var v=n.value.toUpperCase().replace(/\s/g,"");if(n.value!==v)n.value=v;var B=+b.value;
+    if(!v){out.innerHTML='<span class="muted" style="font-size:19px">Введите число</span>';return;}
+    if(v.length>8){out.innerHTML='<span class="calcerr">Не больше 8 цифр</span>';return;}
+    for(var i=0;i<v.length;i++){var d=DIG.indexOf(v[i]);
+      if(d<0||d>=B){out.innerHTML='<span class="calcerr">Цифры «'+v[i]+'» нет в системе с основанием '+B+'. Цифры здесь: от 0 до '+DIG[B-1]+'.</span>';return;}}
+    var parts=[],vals=[],sum=0;
+    for(i=0;i<v.length;i++){var k=v.length-1-i,dd=DIG.indexOf(v[i]),pv=Math.pow(B,k);
+      parts.push((dd>9?'<b class="hx">'+dd+'</b>':dd)+"·"+B+supN(k));vals.push(dd*pv);sum+=dd*pv;}
+    out.innerHTML='<div class="digits" id="calcD"></div><div class="calcres">'+v+'<sub>'+B+'</sub> = '+parts.join(" + ")+'<br>= '+vals.join(" + ")+' = <b class="r">'+sum+'<sub>10</sub></b></div>';
+    renderDigits($("#calcD"),v,B);
+  }
+  n.addEventListener("input",upd);b.addEventListener("change",upd);upd();
+})();
+
+/* ===== Окно докладчика ===== */
+var SPEECH=[];try{SPEECH=JSON.parse(document.getElementById("speech").textContent);}catch(e){}
+var pw=null,lessonStart=null,pFont=21;
+function slideTitle(i){var sl=slides[i];if(!sl)return "конец";var h=sl.querySelector("h2,h1");return h?h.textContent.replace(/\s+/g," ").trim():"—";}
+function openPresenter(){
+  try{pw=window.open("","presenter","width=1000,height=760");}catch(e){pw=null;}
+  if(!pw){notes.innerHTML="<b>Окно докладчика заблокировано браузером.</b> Разрешите всплывающие окна для этого сайта (значок в адресной строке) и нажмите 🎤 ещё раз.";notes.classList.add("on");return;}
+  if(!lessonStart)lessonStart=Date.now();
+  var d=pw.document;d.open();
+  d.write('<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Докладчик · Системы счисления</title><style>'+
+  'body{margin:0;font-family:Nunito,"Segoe UI",Arial,sans-serif;background:#1d2346;color:#fff}'+
+  '.top{display:flex;align-items:center;gap:10px;padding:12px 18px;background:#141a36;position:sticky;top:0;flex-wrap:wrap}'+
+  '.top button{border:none;border-radius:10px;background:#f58a27;color:#fff;font:inherit;font-weight:800;font-size:18px;padding:8px 16px;cursor:pointer}'+
+  '.top button.g{background:#2c3563}.num{font-weight:800;font-size:20px}.stg{color:#f9b26f;font-weight:700}'+
+  '.tm{margin-left:auto;font-variant-numeric:tabular-nums;font-size:22px;font-weight:800;background:#2c3563;border-radius:10px;padding:6px 12px;cursor:pointer}'+
+  '.ttl{padding:14px 22px 0;font-size:26px;font-weight:800}.left{padding:4px 22px 0;color:#9fb0d8;font-size:16px}'+
+  '#txt{padding:10px 22px 30px;line-height:1.5}#txt p{margin:0 0 14px}'+
+  '.clk{display:inline-block;background:#f58a27;color:#fff;font-weight:800;font-size:.7em;border-radius:999px;padding:2px 10px;vertical-align:2px;margin-right:4px}'+
+  '.dir{color:#9fb0d8}b{color:#ffd38a}'+
+  '.nx{margin:0 22px 24px;padding:10px 14px;border-radius:12px;background:#2c3563;color:#c9d3f0;font-size:16px}'+
+  '.hint{padding:0 22px 20px;color:#7d89b5;font-size:14px}'+
+  '</style></head><body><div class="top"><button class="g" id="pv">‹ Назад</button><button id="nx">Дальше ›</button><span class="num" id="num"></span><span class="stg" id="stg"></span>'+
+  '<button class="g" id="am">A−</button><button class="g" id="ap">A+</button><span class="tm" id="tm" title="Нажмите, чтобы сбросить">00:00</span></div>'+
+  '<div class="ttl" id="ttl"></div><div class="left" id="left"></div><div id="txt"></div><div class="nx" id="nxt"></div>'+
+  '<div class="hint">Это окно видите только вы. В LiveDigital демонстрируйте вкладку или окно с презентацией, а не весь экран. Стрелки и пробел работают и здесь.</div></body></html>');
+  d.close();
+  var w=pw;
+  d.getElementById("pv").onclick=function(){prev();};
+  d.getElementById("nx").onclick=function(){next();};
+  d.getElementById("am").onclick=function(){pFont=Math.max(14,pFont-2);updPresenter();};
+  d.getElementById("ap").onclick=function(){pFont=Math.min(40,pFont+2);updPresenter();};
+  d.getElementById("tm").onclick=function(){lessonStart=Date.now();};
+  d.addEventListener("keydown",function(e){
+    if(["ArrowRight","PageDown"," ","Enter"].indexOf(e.key)>=0){e.preventDefault();next();}
+    else if(["ArrowLeft","PageUp","Backspace"].indexOf(e.key)>=0){e.preventDefault();prev();}});
+  w.setInterval(function(){if(!lessonStart)return;var t=Math.floor((Date.now()-lessonStart)/1000);
+    var el=w.document.getElementById("tm");if(el)el.textContent=String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");},1000);
+  updPresenter();
+  try{w.focus();}catch(e){}
+}
+function updPresenter(){
+  if(!pw||pw.closed)return;
+  try{
+    var d=pw.document,sl=slides[cur];if(!d.getElementById("txt"))return;
+    d.getElementById("num").textContent="Слайд "+(cur+1)+" / "+slides.length;
+    var st=stages[(+sl.dataset.stage)-1];d.getElementById("stg").textContent=st?st[0]:"";
+    d.getElementById("ttl").textContent=slideTitle(cur);
+    var left=sl.querySelectorAll(".step:not(.shown),.ans:not(.shown)").length;
+    d.getElementById("left").textContent=left?("Скрыто на слайде: "+left+" — открываются по клику"):"Всё на слайде открыто — следующий клик перейдёт дальше";
+    var tx=d.getElementById("txt");tx.innerHTML=SPEECH[cur]||sl.dataset.note||"";tx.style.fontSize=pFont+"px";
+    d.getElementById("nxt").textContent=cur<slides.length-1?("Следующий слайд: "+slideTitle(cur+1)):"Это последний слайд";
+  }catch(e){}
+}
+
+var deck=$("#deck"),slides=$$(".slide"),bar=$("#bar"),notes=$("#notes"),cur=0;
+function fit(){var s=Math.min(innerWidth/1280,innerHeight/720);deck.style.transform="scale("+s+")";}
+addEventListener("resize",fit);fit();
+var stages=JSON.parse($("#stages").textContent);
+var stEls=stages.map(function(s,i){var d=document.createElement("div");d.className="st";
+  d.textContent=s[0]==="Домашнее задание"?"Дом. задание":s[0];d.title=s[0]+" — "+s[1]+" мин";
+  d.onclick=function(){for(var k=0;k<slides.length;k++){if(+slides[k].dataset.stage===i+1){go(k,"all");return;}}};return d;});
+function mk(t,f,ti){var b=document.createElement("button");b.className="nb";b.textContent=t;b.onclick=f;if(ti)b.title=ti;return b;}
+var cnt=document.createElement("div");cnt.className="cnt";
+[mk("‹",function(){prev();},"Назад (←)")].concat(stEls,[cnt,mk("✎",function(){notes.classList.toggle("on");},"Заметки учителю (N)"),mk("🎤",function(){openPresenter();},"Окно докладчика с текстом (P)"),mk("›",function(){next();},"Дальше (→ или пробел)")]).forEach(function(el){bar.appendChild(el);});
+function go(k,mode){
+  slides[cur].classList.remove("active");cur=Math.max(0,Math.min(slides.length-1,k));
+  var s=slides[cur];s.classList.add("active");
+  $$(".step,.ans",s).forEach(function(e){e.classList.toggle("shown",mode==="all");});
+  $$(".tcard",s).forEach(function(e){e.classList.toggle("open",mode==="all");});
+  var stg=+s.dataset.stage;stEls.forEach(function(e,i){e.classList.toggle("cur",i+1===stg);e.classList.toggle("done",i+1<stg);});
+  cnt.textContent=(cur+1)+" / "+slides.length;
+  notes.innerHTML=SPEECH[cur]||("<b>Учителю:</b> "+(s.dataset.note||"—"));updPresenter();
+  try{history.replaceState(null,"","#"+(cur+1));}catch(e){}
+}
+function next(){var s=slides[cur],h=s.querySelector(".step:not(.shown),.ans:not(.shown)");if(h){h.classList.add("shown");updPresenter();return;}if(cur<slides.length-1)go(cur+1);}
+function prev(){if(cur>0)go(cur-1,"all");}
+addEventListener("keydown",function(e){
+  if(e.target&&e.target.closest&&e.target.closest("input,select,textarea,[contenteditable]"))return;
+  if(["ArrowRight","PageDown"," ","Enter"].indexOf(e.key)>=0){e.preventDefault();next();}
+  else if(["ArrowLeft","PageUp","Backspace"].indexOf(e.key)>=0){e.preventDefault();prev();}
+  else if(e.key.length===1&&"fFаА".indexOf(e.key)>=0){if(document.fullscreenElement){document.exitFullscreen();}else if(document.documentElement.requestFullscreen){var r=document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(function(){});}}
+  else if(e.key.length===1&&"nNтТ".indexOf(e.key)>=0){notes.classList.toggle("on");}
+  else if(e.key.length===1&&"pPзЗ".indexOf(e.key)>=0){openPresenter();}
+  else if(e.key==="Home"){go(0);}
+});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".ans");if(a)a.classList.add("shown");});
+addEventListener("hashchange",function(){var n=parseInt(location.hash.slice(1),10);if(n&&n-1!==cur)go(n-1,"all");});
+go((parseInt(location.hash.slice(1),10)||1)-1);
+</script>
+<script>document.querySelectorAll('.bankgame').forEach(g=>{const bs=[...g.querySelectorAll('.count')], base=+g.dataset.b,n=+g.dataset.n,fb=g.querySelector('.bankfeedback');function sum(){return bs.reduce((a,b)=>a+Number(b.textContent)*Number(b.dataset.w),0)}function update(){g.querySelector('.banktotal').textContent='Выдано: '+sum()+' руб.';fb.textContent=''}bs.forEach(b=>b.onclick=()=>{b.textContent=(Number(b.textContent)+1)%base;update()});g.querySelector('.bankcheck').onclick=()=>{fb.textContent=sum()===n?'Верно! Запись: '+n.toString(base).toUpperCase()+' (основание '+base+')':sum()<n?'Пока не хватает '+(n-sum())+' руб.':'Лишних '+(sum()-n)+' руб.'};g.querySelector('.bankreset').onclick=()=>{bs.forEach(b=>b.textContent='0');update()}});</script></body>
+</html>
