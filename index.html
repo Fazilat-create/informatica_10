@@ -62,7 +62,7 @@ h1{font-family:"PT Serif",Georgia,serif;font-size:clamp(30px,6vw,48px);line-heig
 /* ===== СПИСОК РАБОТ =====
    Чтобы добавить работу — допиши объект в нужный раздел.
    status: "now" — текущая тема, "done" — пройдена, "soon" — скоро.
-   practice / pdf / lesson — путь к файлам в репозитории (нет поля = нет кнопки). */
+   practice / pdf / lesson / homework — путь к файлам в репозитории (нет поля = нет кнопки). */
 var SECTIONS=[
   {title:"Компьютер и его программное обеспечение",note:"",items:[
     {kind:"Практическая работа",title:"Мой компьютер",topic:"Программное обеспечение компьютера",
@@ -77,8 +77,12 @@ var SECTIONS=[
   {title:"Представление информации в компьютере",note:"",items:[
     {kind:"Рабочая тетрадь",title:"Позиционные системы счисления",topic:"Представление чисел в позиционных системах счисления",
      desc:"Развёрнутая форма числа, перевод в десятичную систему, наименьшее основание и задачи как в ЕГЭ (задание 14). С подсказками и автопроверкой.",
+     time:"≈ 10–15 минут",status:"done",
+     practice:"tetrad-sistemy-schisleniya/index.html",pdf:"tetrad-sistemy-schisleniya/zadanie.pdf",lesson:"urok-sistemy-schisleniya/index.html"},
+    {kind:"Рабочая тетрадь",title:"Перевод чисел между системами счисления · Урок 1",topic:"Перевод чисел из одной позиционной системы счисления в другую",
+     desc:"Двоичный и троичный банки, перевод чисел методом деления с остатком, повторение разрядов и задания ЕГЭ № 14. С подсказками и автопроверкой.",
      time:"≈ 10–15 минут",status:"now",
-     practice:"tetrad-sistemy-schisleniya/index.html",pdf:"tetrad-sistemy-schisleniya/zadanie.pdf",lesson:"urok-sistemy-schisleniya/index.html"}
+     practice:"lesson-transfer/workbook.html",lesson:"lesson-transfer/index.html",homework:"lesson-transfer/dz.png"}
   ]}
 ];
 
@@ -89,7 +93,8 @@ document.getElementById("root").innerHTML=SECTIONS.map(function(s){
   s.items.map(function(t){k++;var soon=t.status==="soon";
     var b=[t.practice&&'<a class="btn h" href="'+esc(t.practice)+'">💻 Открыть работу</a>',
            t.pdf&&'<a class="btn p" href="'+esc(t.pdf)+'" target="_blank" rel="noopener">📄 PDF-версия</a>',
-           t.lesson&&'<a class="btn p" href="'+esc(t.lesson)+'" target="_blank" rel="noopener">🖥️ Презентация урока</a>'].filter(Boolean).join("");
+           t.lesson&&'<a class="btn p" href="'+esc(t.lesson)+'" target="_blank" rel="noopener">🖥️ Презентация урока</a>',
+           t.homework&&'<a class="btn p" href="'+esc(t.homework)+'" target="_blank" rel="noopener">🏠 Домашнее задание</a>'].filter(Boolean).join("");
     var badge=t.status==="now"?'<span class="badge now">сейчас</span>':soon?'<span class="badge done">скоро</span>':t.status==="done"?'<span class="badge done">пройдена</span>':'';
     var meta=[t.topic&&'<span>Тема: '+esc(t.topic)+'</span>',t.time&&'<span>'+esc(t.time)+'</span>'].filter(Boolean).join("");
     return '<div class="topic '+(soon?'soon':'')+'"><div class="n">'+k+'</div><div><span class="kind">'+esc(t.kind)+'</span><h3>'+esc(t.title)+badge+'</h3>'+
