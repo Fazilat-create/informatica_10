@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Информатика · 10 класс — практические работы</title>
-<meta name="description" content="Практические работы по информатике для 10 класса">
+<title>Информатика · 10 класс — учебные материалы</title>
+<meta name="description" content="Практические и контрольные работы по информатике для 10 класса">
 <meta name="theme-color" content="#f58a27">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,7 +51,7 @@ h1{font-family:"PT Serif",Georgia,serif;font-size:clamp(30px,6vw,48px);line-heig
     <img src="logo.png" alt="Umaclass" onerror="this.remove()">
     <span class="tag">💻 Информатика · 10 класс</span>
   </div>
-  <h1>Практические работы</h1>
+  <h1>Учебные материалы</h1>
   <p class="lead">Выбери нужную работу. Её можно выполнять с компьютера, ноутбука или телефона — инструкции подстроятся под устройство.</p>
 
   <div id="root"></div>
@@ -81,8 +81,13 @@ var SECTIONS=[
      practice:"tetrad-sistemy-schisleniya/index.html",pdf:"tetrad-sistemy-schisleniya/zadanie.pdf",lesson:"urok-sistemy-schisleniya/index.html"},
     {kind:"Рабочая тетрадь",title:"Перевод чисел между системами счисления · Урок 1",topic:"Перевод чисел из одной позиционной системы счисления в другую",
      desc:"Двоичный и троичный банки, перевод чисел методом деления с остатком, повторение разрядов и задания ЕГЭ № 14. С подсказками и автопроверкой.",
-     time:"≈ 10–15 минут",status:"now",
+     time:"≈ 10–15 минут",status:"done",
      practice:"lesson-transfer/workbook.html",lesson:"lesson-transfer/index.html",homework:"lesson-transfer/dz.png"}
+  ]},
+  {title:"Контрольная работа за четверть",note:"",items:[
+    {kind:"Контрольная работа",title:"Итоговая проверка знаний",topic:"Устройство компьютера, ПО, файлы и системы счисления",
+     desc:"10 заданий. Выполняй работу в тетради и прикрепи фотографии решений в Umaclass.",
+     time:"45 минут · 28 баллов",status:"now",practice:"kontrolnaya-10-v3.html",pdf:"kontrolnaya-10-v3.pdf",pdfDownload:true}
   ]}
 ];
 
@@ -92,7 +97,7 @@ document.getElementById("root").innerHTML=SECTIONS.map(function(s){
   return '<h2 class="sec">'+esc(s.title)+(s.note?'<small>'+esc(s.note)+'</small>':'')+'</h2><div class="list">'+
   s.items.map(function(t){k++;var soon=t.status==="soon";
     var b=[t.practice&&'<a class="btn h" href="'+esc(t.practice)+'">💻 Открыть работу</a>',
-           t.pdf&&'<a class="btn p" href="'+esc(t.pdf)+'" target="_blank" rel="noopener">📄 PDF-версия</a>',
+           t.pdf&&'<a class="btn p" href="'+esc(t.pdf)+'"'+(t.pdfDownload?' download>📄 Скачать PDF':' target="_blank" rel="noopener">📄 PDF-версия')+'</a>',
            t.lesson&&'<a class="btn p" href="'+esc(t.lesson)+'" target="_blank" rel="noopener">🖥️ Презентация урока</a>',
            t.homework&&'<a class="btn p" href="'+esc(t.homework)+'" target="_blank" rel="noopener">🏠 Домашнее задание</a>'].filter(Boolean).join("");
     var badge=t.status==="now"?'<span class="badge now">сейчас</span>':soon?'<span class="badge done">скоро</span>':t.status==="done"?'<span class="badge done">пройдена</span>':'';
