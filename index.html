@@ -82,12 +82,16 @@ var SECTIONS=[
     {kind:"Рабочая тетрадь",title:"Перевод чисел между системами счисления · Урок 1",topic:"Перевод чисел из одной позиционной системы счисления в другую",
      desc:"Двоичный и троичный банки, перевод чисел методом деления с остатком, повторение разрядов и задания ЕГЭ № 14. С подсказками и автопроверкой.",
      time:"≈ 10–15 минут",status:"done",
-     practice:"lesson-transfer/workbook.html",lesson:"lesson-transfer/index.html",homework:"lesson-transfer/dz.png"}
+     practice:"lesson-transfer/workbook.html",lesson:"lesson-transfer/index.html",homework:"lesson-transfer/dz.png"},
+    {kind:"Рабочая тетрадь",title:"Перевод чисел между системами счисления · Урок 2",topic:"Системы счисления в Python и задания ЕГЭ № 8 и 14",
+     desc:"Номер слова и слово по номеру, функции int(), bin(), oct(), hex(), строки и подсчёт цифр. Практика со встроенным Python и письменная самостоятельная работа.",
+     time:"≈ 10–15 минут · самостоятельная работа",status:"now",
+     practice:"lesson-transfer-2/workbook.html",lesson:"lesson-transfer-2/index.html",homework:"lesson-transfer-2/dz.png",written:"lesson-transfer-2/written.png",writtenExtra:"lesson-transfer-2/written-extra.png"}
   ]},
   {title:"Контрольная работа за четверть",note:"",items:[
     {kind:"Контрольная работа",title:"Итоговая проверка знаний",topic:"Устройство компьютера, ПО, файлы и системы счисления",
      desc:"10 заданий. Выполняй работу в тетради и прикрепи фотографии решений в Umaclass.",
-     time:"45 минут · 28 баллов",status:"now",practice:"kontrolnaya-10-v3.html",pdf:"kontrolnaya-10-v3.pdf",pdfDownload:true}
+     time:"45 минут · 28 баллов",status:"",practice:"kontrolnaya-10-v3.html",pdf:"kontrolnaya-10-v3.pdf",pdfDownload:true}
   ]}
 ];
 
@@ -99,7 +103,9 @@ document.getElementById("root").innerHTML=SECTIONS.map(function(s){
     var b=[t.practice&&'<a class="btn h" href="'+esc(t.practice)+'">💻 Открыть работу</a>',
            t.pdf&&'<a class="btn p" href="'+esc(t.pdf)+'"'+(t.pdfDownload?' download>📄 Скачать PDF':' target="_blank" rel="noopener">📄 PDF-версия')+'</a>',
            t.lesson&&'<a class="btn p" href="'+esc(t.lesson)+'" target="_blank" rel="noopener">🖥️ Презентация урока</a>',
-           t.homework&&'<a class="btn p" href="'+esc(t.homework)+'" target="_blank" rel="noopener">🏠 Домашнее задание</a>'].filter(Boolean).join("");
+           t.homework&&'<a class="btn p" href="'+esc(t.homework)+'" target="_blank" rel="noopener">🏠 Домашнее задание</a>',
+           t.written&&'<a class="btn p" href="'+esc(t.written)+'" target="_blank" rel="noopener">📝 Письменная работа · часть 1</a>',
+           t.writtenExtra&&'<a class="btn p" href="'+esc(t.writtenExtra)+'" target="_blank" rel="noopener">📝 Письменная работа · часть 2</a>' ].filter(Boolean).join("");
     var badge=t.status==="now"?'<span class="badge now">сейчас</span>':soon?'<span class="badge done">скоро</span>':t.status==="done"?'<span class="badge done">пройдена</span>':'';
     var meta=[t.topic&&'<span>Тема: '+esc(t.topic)+'</span>',t.time&&'<span>'+esc(t.time)+'</span>'].filter(Boolean).join("");
     return '<div class="topic '+(soon?'soon':'')+'"><div class="n">'+k+'</div><div><span class="kind">'+esc(t.kind)+'</span><h3>'+esc(t.title)+badge+'</h3>'+
